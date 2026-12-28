@@ -1,0 +1,65 @@
+#modal:has(#matForm){width:min(94vw,660px);max-height:92vh}
+#matForm{display:grid;gap:12px;margin:14px 0;font-size:14px}
+#matForm .field{margin:0;min-width:0}
+#matForm [hidden]{display:none}
+#matForm textarea{line-height:1.65;min-height:108px;resize:vertical}
+.matFields{display:grid;grid-template-columns:minmax(0,1fr) 132px 80px;gap:10px}
+.matActions,#matQueue>div{display:flex;align-items:center;gap:12px}
+#matCount{margin-left:auto;font-variant-numeric:tabular-nums}
+#matDrop,.matEmpty{width:100%;display:grid;justify-items:center;gap:4px;background:#f6f9ff;color:#264fc6;border:1px dashed #a9bceb;border-radius:12px;padding:17px 10px;line-height:1.5}
+#matDrop small,.matEmpty span,.matHelp p,#matExisting{color:#56677f;font-size:13px;line-height:1.6}
+#matDrop:hover,.drag #matDrop,.matEmpty:hover{background:#ecf2ff;border-color:#365ce1}
+#matQueue:empty,#matExisting:empty{display:none}
+#matQueue>div{border-bottom:1px solid #e6ebf4;padding:6px 0}
+#matQueue span{flex:1;overflow-wrap:anywhere}
+#matQueue small{color:#56677f}
+.matHelp summary{cursor:pointer;color:#3557b7;font-size:13px}
+#catalogPane .watchRows>div{display:grid;grid-template-columns:minmax(0,1fr) 108px 66px;gap:6px;align-items:center}
+#catalogPane .watchRows select{min-width:0;padding:7px 4px;font-size:13px}
+#catalogPane .watchRows strong small{display:block;color:#66768d;font-weight:400}
+#catalogPane .watchRows details{grid-column:1/-1;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+#catalogPane .watchRows summary{color:#294eb0;cursor:pointer}
+#catalogPane .warn,.tag.c13,#matCount.warn{background:#fff3d6;color:#895408}
+.catalogDesc{display:block;margin:14px 0;font-size:13px;line-height:1.65}
+@media(max-width:500px){.matFields{grid-template-columns:1fr 90px}.matFields label:first-child{grid-column:1/-1}#catalogPane .watchRows>div{grid-template-columns:minmax(0,1fr) 90px 60px}.matActions{gap:6px;flex-wrap:wrap}}
+
+
+.rawLabels,.matHint,.matFileRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;overflow-wrap:anywhere}
+.rawLabels,.matHint{font-size:13px;line-height:1.6;margin:8px 0;color:#53617a}
+.rawLabels small,.matReminder small{font-size:12px}
+.rawLabels span{max-width:100%;border-radius:5px;padding:2px 7px;background:#eef2f8;font-size:12px;color:#405577}
+.matHint{color:#765315}
+.matPick{font-size:13px;color:#264bb4;border:1px solid #d4dff2;background:#f7faff;padding:4px 9px;border-radius:16px}
+.matPick[aria-pressed=true]{background:#315be4;border-color:#315be4;color:white}
+.matReminder{margin:8px 0;padding:12px 14px;border-radius:10px;background:#fff9ec;border:1px solid #f5dfac;color:#805918;line-height:1.7;font-size:13px;overflow-wrap:anywhere}
+.matReminder b{display:block;margin-bottom:3px}
+.matReminder .link{margin-left:8px;font-size:13px}
+.matFileRow>span{flex:1;min-width:90px}
+.matReady{color:#117451;font-weight:600}
+#matLabels:empty,#matMissing:empty{display:none}
+#matForm .matReminder,#matForm .matHint{margin:0}
+#matForm .rawLabels{margin-bottom:0}
+
+/* Reviewer list and attachment sections share the detail column on small screens. */
+#detail .toolbar:has(+.reviews){margin-bottom:9px}
+#detail .reviews{margin-bottom:20px}
+.reviews .ownerNames{white-space:nowrap}
+.reviewBadge,.reviewMark{display:inline-flex;align-items:center;justify-content:center;flex:none;background:#ddf6ed;color:#097258}
+.reviewBadge{gap:4px;font-size:.79rem;border-radius:6px;padding:4px 8px;font-weight:600}
+.reviewMark{border-radius:50%;width:18px;height:18px;margin-left:auto}
+.reviewMark+.ownerFaces{margin-left:0}
+.fileModules{border-block:1px solid var(--line);margin:8px 0 20px}
+.fileModule{padding:7px 0}
+.fileModule+.fileModule{border-top:1px solid var(--line)}
+.fileModule .sectionHead{margin:0}
+.fileModule .sectionHead h2{display:flex;gap:7px;align-items:center}
+.fileModule .sectionHead h2 small{font-variant-numeric:tabular-nums;font-size:.75rem;color:#60708c;background:#eef2f9;border-radius:5px;padding:2px 6px}
+.fileModule .files{margin:6px 0;gap:7px}
+.fileModule .fileGroup .ic{flex-shrink:0}
+.fileModule .fileGroup .moveFile{font-size:.76rem;width:48px;color:#425476}
+#matProgress progress,#downProgress{display:block;accent-color:#335ef4;width:100%;height:9px;margin:8px 0}
+#matProgress,#downText{font-size:.86rem;overflow-wrap:anywhere;color:#3357ae}
+#matForm.onlyUploads .matFields,#matForm.onlyUploads #matLabels,#matForm.onlyUploads .matHelp,
+#matForm.onlyUploads .matActions,#matForm.onlyUploads #matMissing,#matForm.onlyUploads label:has(#matDesc){display:none}
+#matForm.onlyUploads .field{margin-top:6px}
+@media(max-width:520px){#detail .reviews .muted{display:inline;font-size:.82rem}.reviews .ownerNames{max-width:9em}}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check RelayCTF IP certificate twice daily
+
+[Timer]
+OnCalendar=*-*-* 02,14:00:00
+RandomizedDelaySec=20m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

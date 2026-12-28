@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN" data-version="0.12.0">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RelayCTF v0.12.0 · 团队工作台</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=0.12.0">
+<link rel="stylesheet" href="agents.css?v=0.12.0">
+<link rel="stylesheet" href="team.css?v=0.12.0">
+<link rel="stylesheet" href="workspace.css?v=0.12.0">
+<link rel="stylesheet" href="connections.css?v=0.12.0">
+<link rel="stylesheet" href="materials.css?v=0.12.0">
+<script src="app.js?v=0.12.0" defer></script>
+<script src="workspace.js?v=0.12.0" defer></script>
+<script src="handoff.js?v=0.12.0" defer></script>
+<script src="team.js?v=0.12.0" defer></script>
+<script src="materials.js?v=0.12.0" defer></script>
+<script src="batches.js?v=0.12.0" defer></script>
+<script src="references.js?v=0.12.0" defer></script>
+<script src="connections.js?v=0.12.0" defer></script>
+<script src="agents.js?v=0.12.0" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="31" height="28" viewBox="0 0 32 28" aria-hidden="true"><path fill="#3158ed" d="M8 2h12a8 8 0 0 1 1 16h-2l7 8h-9L7 14h12a3 3 0 1 0 0-6H5z"/><path fill="#142442" d="M3.5 12H10L5.5 26H0z"/></svg>Relay<span>CTF</span></div>
+  <button id="team" title="切换与管理比赛">团队工作台</button>
+  <div class="spacer"></div>
+  <div class="connection" id="connection">正在连接</div>
+  <button class="outline" id="toggleBot" aria-controls="bot" aria-expanded="false"><span data-icon="spark"></span>协作助手</button>
+  <button id="updates" class="ic" data-icon="bell" aria-label="全队动态" title="全队动态"></button>
+  <button id="members" aria-label="账号与成员"></button><button id="profile" title="账号与成员">未登录</button>
+</header>
+<nav id="mobile"><button data-pane="list">题目</button><button data-pane="detail" class="active">工作区</button><button data-pane="bot">助手</button></nav>
+<main data-view="detail">
+  <aside id="list" aria-label="题目列表">
+    <button id="overview" type="button" hidden aria-label="查看比赛概览"></button>
+    <div class="row listhead"><h2>题目列表 <small id="amount"></small></h2><div class="compact"><button class="ic" data-icon="import" id="import" aria-label="导入题单" title="导入题单"></button><button class="square primary" id="new" aria-label="新建题目" title="新建题目">＋</button></div></div>
+    <button id="webCatalog" hidden type="button" aria-label="网页题单接入"></button>
+    <div class="search"><span data-icon="search"></span><input type="search" placeholder="搜索题目、标签、队员或笔记" id="search" aria-label="搜索题目、标签、队员或笔记"><kbd>/</kbd></div>
+    <div class="filters"><select id="category" aria-label="筛选类型"><option value="">全部类型</option></select><select id="state" aria-label="筛选状态"><option value="">全部状态</option><option>我负责的</option></select></div>
+    <div id="quickFilters" role="group" aria-label="快捷筛选"></div>
+    <div id="items"></div>
+    <div id="leftfoot"></div>
+  </aside>
+  <section id="detail" aria-label="题目工作区"></section>
+  <section id="bot" aria-label="协作助手" hidden>
+    <div class="row bothead"><b class="botlogo" data-icon="spark"></b><h2>协作助手</h2><span class="spacer"></span><button class="link" id="connect">接入设置</button><button class="ic" id="help" aria-label="助手能力" title="助手能力" data-icon="help"></button><button class="ic" id="closeBot" aria-label="收起助手" title="收起助手 (Esc)" data-icon="close"></button></div>
+    <div class="agentBlock" hidden>
+      <input type="hidden" id="agentPick" value="local">
+      <input type="hidden" id="channel" value="">
+      <div class="row activeProvider"><b id="clientName"></b><span id="routeName"></span></div>
+      <div id="sessions" hidden>
+        <select id="threadSelect" aria-label="选择个人会话"></select>
+        <button id="threadNew" class="outline" aria-label="新建会话" title="新建会话">＋ 新建</button>
+        <button id="threadEdit" class="outline" aria-label="管理会话" title="管理会话">···</button>
+      </div>
+      <div id="agentInfo"></div>
+    </div>
+    <div id="dialogue" aria-live="polite"></div>
+    <div id="askbox" hidden>
+      <div class="chips"><button id="shortcut" data-q="按整行去重，统计表格">去重统计</button><button data-q="整理交接">整理交接</button><button data-q="生成复盘">生成复盘</button></div>
+      <div id="contextBar"><label id="include" hidden><input type="checkbox" class="check" id="withNotes" checked> 附上共享笔记</label><label id="useContext" hidden><input type="checkbox" class="check" id="withHistory" checked> 近 4 条对话</label><label id="useDesc" hidden><input type="checkbox" class="check" id="withDesc">题面</label><label id="useText" hidden><input type="checkbox" class="check" id="withText"><span></span></label></div>
+      <label id="skipPreview" hidden><input class="check" type="checkbox" id="sendOnce">本会话直接发送 · 跳过预览，使用模型额度</label>
+      <form id="ask"><textarea rows="2" maxlength="800" placeholder="问本题数据，或输入关键词检索…" aria-label="问本地助手" required></textarea><div class="row"><button type="button" id="cite" hidden>@ 引用</button><button type="button" class="link" id="scope"></button><span class="spacer"></span><button class="square primary" data-icon="send" title="发送" aria-label="发送"></button></div></form>
+      <div class="hint">仅检索本题与本地计算 · 对话对队友可见</div>
+    </div>
+  </section>
+</main>
+<dialog id="modal"><div class="row"><h2 id="mt"></h2><button class="ic" data-do="close" aria-label="关闭" data-icon="close"></button></div><div id="mb"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

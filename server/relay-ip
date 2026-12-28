@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+[[ $EUID == 0 ]] || { echo '请使用 sudo relay-ip'; exit 1; }
+cfg=/etc/relayctf-ip
+base=/opt/relayctf-ip
+IP=$(sed -n 's/^RELAY_IP=//p' "$cfg/address")
+cert="$cfg/acme/live/relayctf-ip"
+cb=("$base/acme/bin/certbot" --config-dir "$cfg/acme" --work-dir /var/lib/relayctf-acme --logs-dir /var/log/relayctf-acme)
+sync_cert() {
+    openssl verify -verify_ip "$IP" -purpose sslserver -CAfile /etc/ssl/certs/ca-certificates.crt -untrusted "$cert/chain.pem" "$cert/cert.pem" >/dev/null
+    tmp=$(mktemp "$cfg/.site.XXXXXX")
+    trap 'rm -f -- "$tmp"' EXIT
+    cat "$cert/fullchain.pem" "$cert/privkey.pem" > "$tmp"
+    if ! cmp -s "$cfg/site.pem" "$tmp"; then
+        sed "s|$cfg/site.pem|$tmp|" "$cfg/haproxy.cfg" | /usr/sbin/haproxy -c -q -f /dev/stdin
+        mv -f "$tmp" "$cfg/site.pem"
+        if systemctl is-active --quiet relayctf-ip-web; then systemctl reload relayctf-ip-web; fi
+    fi
+}
+check() {
+    for i in {1..15}; do
+        if curl --noproxy '*' --silent --fail --max-time 4 --connect-to "$IP:443:127.0.0.1:443" \
+            -H 'Content-Type: application/json' -H "Origin: https://$IP" -d '{"op":"info"}' "https://$IP/api" |
+            python3 -c 'import json,sys; d=json.load(sys.stdin);sys.exit(not(d.get("protected") is True and d.get("version")=="0.12.0"))' 2>/dev/null
+        then echo "本机 HTTPS 和团队接口正常。请在获准的电脑打开 https://$IP/"; return; fi
+        sleep 1
+    done
+    echo '服务检查失败，请运行 sudo relay-ip status，检查服务和证书。' >&2
+    return 1
+}
+case "${1:-help}" in
+  issue)
+    "${cb[@]}" certonly --standalone --preferred-challenges http --preferred-profile shortlived \
+        --ip-address "$IP" --cert-name relayctf-ip --keep-until-expiring
+    sync_cert ;;
+  renew)
+    "${cb[@]}" renew --non-interactive --cert-name relayctf-ip --quiet
+    sync_cert ;;
+  code)
+    if [[ -s /run/relayctf-ip/initial-code ]]; then
+        printf '队长一次性初始化码（不要转发） '
+        cat /run/relayctf-ip/initial-code
+    elif systemctl is-active --quiet relayctf-ip && [[ -S /run/relayctf-ip/board.sock ]]; then
+        echo '已完成队长初始化，请使用账号密码登录。'
+    else echo '工作台尚未启动，请运行 sudo relay-ip status。'; exit 1; fi ;;
+  start)
+    sync_cert
+    systemctl enable --now relayctf-ip.service relayctf-ip-web.service relayctf-ip-renew.timer
+    check ;;
+  stop)
+    systemctl disable --now relayctf-ip-renew.timer relayctf-ip-web.service relayctf-ip.service
+    systemctl stop relayctf-ip-renew.service
+    echo '服务和续期已停止，数据库保留。请在腾讯云撤销本次新增的防火墙规则。' ;;
+  status)
+    systemctl --no-pager --full status relayctf-ip relayctf-ip-web relayctf-ip-renew.timer || true
+    if [[ -e "$cfg/site.pem" ]];then openssl x509 -in "$cfg/site.pem" -noout -dates;fi ;;
+  check) check ;;
+  backup)
+    mkdir -p /var/backups/relayctf-ip
+    dst=/var/backups/relayctf-ip/team-$(date -u +%Y%m%dT%H%M%S)-$$.sqlite3
+    runuser -u relayctf-ip -- python3 -B "$base/app/backup.py" > "$dst.part"
+    mv "$dst.part" "$dst"
+    echo "已验证备份 $dst" ;;
+  *) echo '用法 sudo relay-ip code|status|check|backup|stop|start|renew|issue'; exit 2 ;;
+esac

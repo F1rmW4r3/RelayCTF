@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RelayCTF · 分批发题演示</title><link rel="stylesheet" href="catalog-demo.css">
+<script src="catalog-demo.js" defer></script></head>
+<body>
+<main>
+<header><strong>RelayCTF</strong><span>本机演示</span></header>
+<h1>分批发布题单</h1>
+<p>这是模拟比赛页面。请先在工作台新建一场测试比赛并完成绑定。在本页点浏览器工具栏的扩展图标，把鼠标移到「晨间记录」上，按 Enter，再回工作台确认同步。</p>
+<div class="tools"><button id="next">发布第 2 批</button><button id="again">重排题单</button><button id="reset">恢复初始列表</button></div>
+<p id="status" role="status"></p>
+<table><thead><tr><th>题名</th><th>分类</th><th>分值</th></tr></thead><tbody id="rows"></tbody></table>
+<section id="tryDetails"><h2>再试一次资料导入</h2>
+<p>同步题单后，打开下方任一示例。点同一个扩展图标，核对文字后选择「带回工作台预览」。在工作台里可以拖入本机测试文件，确认后查验共享结果。</p>
+<div class="tools"><a href="catalog-demo.html?example=morning" target="_blank" rel="noopener">打开独立详情页 ↗</a><button id="openExample">在本页打开弹窗</button></div></section>
+<dialog id="example"><h2 class="challenge-title">雨量统计</h2><p class="challenge-statement">整理站点的降雨记录。表格第一列为日期，第二列为当天的降雨量，单位为毫米。</p><button id="closeExample">关闭示例</button></dialog>
+<footer>演示题均为虚构记录。重排或重置本页不会移除工作台已同步的题目。</footer>
+</main></body></html>

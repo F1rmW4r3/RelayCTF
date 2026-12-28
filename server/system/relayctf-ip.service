@@ -1,0 +1,30 @@
+[Unit]
+Description=RelayCTF temporary HTTPS test workspace
+After=network.target
+
+[Service]
+Type=simple
+User=relayctf-ip
+Group=haproxy
+StateDirectory=relayctf-ip
+StateDirectoryMode=0700
+RuntimeDirectory=relayctf-ip
+RuntimeDirectoryMode=0750
+UMask=0077
+WorkingDirectory=/opt/relayctf-ip/app
+EnvironmentFile=/etc/relayctf-ip/address
+Environment=PYTHONPATH=/opt/relayctf-ip/vendor/waitress-3.0.2-py3-none-any.whl
+ExecStart=/usr/bin/python3 -B -X utf8 cloud.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=900M
+TasksMax=100
+
+[Install]
+WantedBy=multi-user.target

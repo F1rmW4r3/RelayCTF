@@ -1,0 +1,89 @@
+:root{--blue:#315ce6;--ink:#16223b;--sub:#5e6e87;--paper:#f8fafc;--line:#e1e7ef;--mono:Consolas,"Liberation Mono",monospace}
+body{font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei UI","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{transition:background-color .13s,border-color .13s,box-shadow .13s}
+.brand span{font-family:Arial,sans-serif;font-size:1.35rem;letter-spacing:-.8px;margin:0 0 0 -7px}
+header{gap:18px}
+
+#updates{position:relative}
+#updates.unread:after{content:"";position:absolute;width:7px;height:7px;background:#ff694e;border:2px solid white;border-radius:50%;right:3px;top:3px}
+#profile{border-left:0;padding-left:0}
+#members:empty{display:none}
+#members:not(:empty){border-right:1px solid var(--line);padding-right:15px}
+.listhead .square{height:30px;width:30px}
+#list .item{padding:12px 14px;gap:7px;margin-bottom:3px}
+.item.active{background:#eaf0ff;border-color:#d3dffc}
+.item.active b{color:#2047c5}
+.item.active:before{content:"";height:54%;width:3px;background:#3e68f9;position:absolute;left:-1px;border-radius:0 3px 3px 0;top:23%}
+.item .status{font-size:12px}
+.item b{font-size:.97rem}
+#state,#category,.search input{font-size:13px}
+#leftfoot{display:flex;align-items:center;gap:8px}
+#leftfoot svg{margin-right:2px}
+#detail{padding-top:clamp(20px,3.3vh,36px)}
+#detail h1{font-size:1.8rem;margin:12px 0 16px}
+#detail .desc{font-size:.97rem;margin-bottom:18px}
+#detail .toolbar{gap:9px;margin-bottom:18px}
+#detail .toolbar button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#detail .toolbar .avatar{font-size:11px}
+#detail .toolbar .s1{color:#254ed4}
+.notehead b{overflow-wrap:anywhere}
+.notehead small,.notehead .kind{flex:none}
+.note p{margin-top:5px;font-size:.91rem;line-height:1.75}
+.notehead .avatar{width:27px;height:27px}
+.fileGroup{display:inline-flex;align-items:center;background:white;border:1px solid #dce3ee;border-radius:8px;max-width:100%;overflow:hidden}
+.fileGroup .file{border:0;padding:8px 11px;min-width:0}
+.fileGroup .file svg{color:#228963}
+.fileGroup .file small{white-space:nowrap;font-size:.75rem}
+.fileGroup .ic{width:36px;height:28px;border-left:1px solid var(--line);border-radius:0}
+.files{gap:14px;margin-bottom:21px}
+.botlogo{background:linear-gradient(135deg,#4879ff,#5247dc)}
+#bot{background:#f6f8fd}
+#bot .agentBlock{padding-bottom:12px}
+#agentInfo{padding-top:7px}
+#dialogue{padding-top:19px}
+.msg .bubble{font-size:.895rem;line-height:1.73;color:#31435e;box-shadow:0 2px 5px #20345104}
+.bubble strong{font-size:.94rem;color:var(--ink);letter-spacing:.01em}
+.bubble b{color:#213e83}
+.bubble .src{white-space:normal;margin-top:12px}
+.breakdown{margin-top:14px;white-space:normal;border-top:1px solid #ecf0f6;padding:12px 0 0}
+.breakdown h3{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--sub);margin-bottom:6px;font-weight:500}
+.barLine{display:grid;gap:8px;align-items:center;grid-template-columns:minmax(38px,20%) 1fr minmax(42px,auto);font-size:13px;padding:1px 0}
+.barLine span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barLine b{font:600 12px var(--mono);text-align:right}
+.barLine progress{appearance:none;width:100%;height:7px;background:#edf2fb;border:none;border-radius:4px;overflow:hidden}
+.barLine progress::-webkit-progress-bar{background:#edf2fb}
+.barLine progress::-webkit-progress-value{background:#5477ef;border-radius:4px}
+.barLine progress::-moz-progress-bar{background:#5477ef;border-radius:4px}
+#useText{max-width:100%}
+#useText span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#contextBar:has(label:not([hidden])){margin-bottom:11px}
+#contextBar input{flex:none}
+#scope{overflow:hidden;white-space:nowrap}
+#toast{max-width:90vw;overflow-wrap:anywhere}
+#profile span{min-width:0}
+.readOnly :is(#note,[data-do=edit],[data-do=claim],[data-do=attach],[data-note],[data-private-note]),.limited [data-do=import]{display:none}
+.readOnly .toolbar button{pointer-events:none;opacity:1;background:var(--paper);border-color:transparent}
+.readOnly .toolbar button svg{display:none}
+.people{margin-block:16px;border-block:1px solid var(--line)}
+.person{display:flex;align-items:center;padding:10px 2px;gap:10px;font-size:.92rem}
+.person span,.lineState b{overflow-wrap:anywhere}
+.person small,.contest small,.event small{margin-left:auto;white-space:nowrap}
+#mb .choose:is(.contest,.event){width:100%;text-align:left;padding:12px;margin:3px 0}
+.contestActions{display:flex;gap:8px;flex-wrap:wrap;padding:17px 0 10px;margin-top:14px;border-top:1px solid var(--line)}
+#mb .manifest{max-height:48vh;overflow:auto}
+#mb .lineState small{white-space:nowrap}
+#mb .subAction{margin-top:15px}
+#mb .err:not(:empty){margin-top:12px}
+#modal:has(#toggleSign) .field,#modal:has([name=code]) .field{font-weight:600}
+#modal:has(#toggleSign) input,#modal:has([name=code]) input{font-weight:400;padding:11px}
+#modal:has(#toggleSign) #mt:before,#modal:has([name=code]) #mt:before{content:"RelayCTF";display:block;font:bold 24px Arial;letter-spacing:-1px;color:var(--blue);margin:0 0 20px}
+@media(max-width:1280px){header{gap:12px}#members{display:none}}
+@media(max-width:1100px){#team{max-width:19vw}#dialogue{padding-inline:14px}.chips button{padding-inline:8px}}
+@media(max-width:940px){#team{max-width:35vw}#detail h1{font-size:1.55rem}.brand span{display:none}#profile{max-width:25vw}#updates{flex-shrink:0}}
+@media(max-width:520px){header{gap:7px;padding-inline:11px}#profile>span:not(.avatar){display:none}#profile{gap:4px}#detail{padding:18px}#detail .toolbar{gap:7px}#detail .toolbar button{padding-inline:8px}.files{gap:7px}.person{gap:7px}.avatar{flex-shrink:0}.brand{gap:4px}.event{gap:6px}.note p{margin-left:0}}
+@media(max-height:800px){#dialogue{padding-top:12px}#dialogue .bubble{line-height:1.58;padding-block:11px}.breakdown{margin-top:9px;padding-top:7px}.bubble .src{margin-top:8px;padding-top:6px}.barLine{padding:0}#askbox{padding-bottom:9px}.hint{margin-top:5px}.chips{margin-bottom:7px}}
+
+.firstContest{margin:clamp(38px,13vh,150px) auto 0;max-width:420px}
+.firstContest svg{color:var(--blue);margin-bottom:8px}
+.firstContest h2{font-size:1.35rem}
+.firstContest p{margin:0 auto 8px}

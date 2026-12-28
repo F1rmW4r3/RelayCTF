@@ -1,0 +1,9 @@
+[Unit]
+Description=Renew the short-lived RelayCTF IP certificate
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/relay-ip renew
+UMask=0077

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 460" fill="none" font-family="'Inter','Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+ <defs>
+  <pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.05" fill="#a6b9df" opacity=".65"/></pattern>
+  <radialGradient id="fade"><stop stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <mask id="veil"><ellipse fill="url(#fade)" cx="310" cy="230" rx="318" ry="246"/></mask>
+  <linearGradient id="s" x2="1" y2="1"><stop stop-color="#8b9eff"/><stop offset=".28" stop-color="#365eff"/><stop offset=".65" stop-color="#244ee7"/><stop offset="1" stop-color="#6695ff"/></linearGradient>
+  <filter id="drop" x="-.3" y="-.6" width="1.6" height="2.4" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="13" stdDeviation="12" flood-color="#244291" flood-opacity=".13"/><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#18317a" flood-opacity=".06"/></filter>
+  <path id="rail" d="M-22 330H98q56 0 56-56V146a85 85 0 0 1 170 0v168a78 78 0 0 0 156 0V203q0-58 58-58h96"/>
+  <path id="tick" d="m-6 0 4 4 8-9" stroke="white" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+ </defs>
+ <rect width="620" height="460" mask="url(#veil)" fill="url(#grid)"/>
+ <g mask="url(#veil)">
+  <use href="#rail" stroke="#c5d0f6" stroke-width="94"/>
+  <use href="#rail" stroke="#f4f7ff" stroke-width="92"/>
+  <use href="#rail" stroke="url(#s)" stroke-width="68"/>
+  <use href="#rail" stroke="#b7c7ff" stroke-width="36"/>
+  <use href="#rail" stroke="url(#s)" stroke-width="34"/>
+  <use href="#rail" stroke="#ebf1ff" stroke-width="1.9" stroke-dasharray="6 9"/>
+ </g>
+ <g fill="#fff" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m278 65 5 11-12 1m17-5 4 11-12 1M317 170l7 8 7-8m-14 11 7 8 7-8M473 191l7-8 7 8m-14 11 7-8 7 8" fill="none"/>
+ </g>
+ <circle cx="154" cy="263" r="10.5" fill="#fdb551" stroke="#fff" stroke-width="4"/>
+ <circle cx="324" cy="307" r="10.5" fill="#bafe73" stroke="#fff" stroke-width="4"/>
+ <circle cx="505" cy="154" r="10.5" fill="#7ce5cd" stroke="#fff" stroke-width="4"/>
+ <g transform="translate(31 108) rotate(-5 117 60)" filter="url(#drop)">
+  <rect width="235" height="111" rx="16" fill="white" stroke="#d6e0f8"/>
+  <rect x="17" y="16" width="53" height="23" rx="6" fill="#f0ebff"/>
+  <text x="28" y="32" fill="#7144d5" font-size="13" font-weight="700">Misc</text>
+  <text x="82" y="32" fill="#72809f" font-family="monospace" font-size="13">150 pts</text>
+  <circle cx="206" cy="27" r="5" fill="#3264fc"/>
+  <text x="18" y="69" font-size="21" font-weight="700" fill="#142442">回声时刻</text>
+  <text x="19" y="92" font-size="13" fill="#647390">2 人认领</text>
+  <g stroke="#fff" stroke-width="2.3"><circle cx="178" cy="77" r="17" fill="#cfe0ff"/><circle cx="201" cy="77" r="17" fill="#c9f3de"/></g>
+  <g font-size="13" font-weight="700" text-anchor="middle"><text x="177" y="82" fill="#234ada">满</text><text x="201" y="82" fill="#15795b">禾</text></g>
+ </g>
+ <g transform="translate(233 218) rotate(4 115 40)" filter="url(#drop)">
+  <rect width="213" height="77" rx="14" fill="#142442"/>
+  <path d="M22 28q0-3 3-3h10l5 5h14q3 0 3 3v17q0 3-3 3H25q-3 0-3-3Z" fill="#87a4ff"/>
+  <rect x="22" y="33" width="35" height="20" rx="3" fill="#bbcdff"/>
+  <text x="72" y="33" fill="white" font-size="16" font-weight="700">WP 已上传</text>
+  <text x="72" y="55" fill="#b4c6e7" font-size="13" font-family="monospace">writeup.md</text>
+  <g transform="translate(184 38)"><use href="#tick"/></g>
+ </g>
+ <g transform="translate(386 300) rotate(-5 101 41)" filter="url(#drop)">
+  <rect width="205" height="82" rx="14" fill="white" stroke="#d6e0f8"/>
+  <circle cx="38" cy="41" r="20" fill="#cdf4e9"/><circle cx="38" cy="41" r="13" fill="#11a181"/>
+  <g transform="translate(38 41)"><use href="#tick"/></g>
+  <text x="71" y="37" fill="#0a765d" font-size="17" font-weight="700">已复核</text>
+  <text x="71" y="59" fill="#63728c" font-size="13">阿远 · 结果一致</text>
+ </g>
+ <g transform="translate(502 13) rotate(9)"><path d="M5 95V9" stroke="#142442" stroke-width="5" stroke-linecap="round"/><path d="M7 14Q24 2 45 10T85 7v45q-19 12-40 4T7 59Z" fill="#ffd84e" stroke="#142442" stroke-width="2.5" stroke-linejoin="round"/><path fill="#142442" d="M8 15q10-6 19-6v14q-9 0-19 6Zm19 8q10 0 19 4v15q-10-4-19-4Zm19-11q9 3 19 3v15q-10 0-19-3Zm19 18q9 0 19-5v14q-10 6-19 6ZM8 44q10-6 19-6v15q-9 0-19 6Zm38-2q10 3 19 3v14q-10 0-19-3Z"/></g>
+</svg>

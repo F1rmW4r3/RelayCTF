@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="RelayCTF 是一套可自托管的中文 CTF 团队协作工作台。预览多人认领、独立复核和三类附件，选择本机、局域网或云端部署方式。">
+<meta name="theme-color" content="#f6f8ff">
+<title>RelayCTF · CTF 团队协作工作台</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="site.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+ <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+ <symbol id="get" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
+ <symbol id="zoom" viewBox="0 0 24 24"><path d="M4 10V4h6M4 14v6h6m4-16h6v6m0 4v6h-6"/></symbol>
+</svg>
+<a class="skip" href="#tour">跳至工作台预览</a>
+<header><div class="wrap nav">
+ <a class="logo" href="#top" aria-label="RelayCTF 返回页首"><img src="assets/icon.svg" alt="" width="32" height="28">Relay<span>CTF</span></a>
+ <nav aria-label="页面导航"><a href="#tour">界面预览</a><a href="#workflow">协作流程</a><a href="#start">快速开始</a><a href="#faq">常见问题</a></nav>
+ <a class="repo" href="https://github.com/F1rmW4r3/RelayCTF">GitHub <svg><use href="#out"/></svg></a>
+</div></header>
+<main>
+ <section class="hero"><div class="wrap intro">
+  <div>
+   <div class="eyebrow"><span class="version"><i></i>v0.12.0</span> CTF 团队协作工作台</div>
+   <h1>一张题单，<br><em>串起整场比赛<span>。</span></em></h1>
+   <p>谁在做，谁复核，最新的解题笔记放在哪？<br>从赛前分工到赛后归档，让队友随时接得上。</p>
+   <div class="actions">
+     <a class="cta blue" href="https://github.com/F1rmW4r3/RelayCTF/archive/refs/heads/main.zip"><svg><use href="#get"/></svg>下载源码</a>
+     <a class="cta secondary" href="#start">如何启动<svg><use href="#arrow"/></svg></a>
+   </div>
+   <div class="caption">Python 3.10+<b>·</b>SQLite<b>·</b>GPLv3<b>·</b>支持自托管</div>
+  </div>
+  <img class="art" src="assets/track.svg" alt="一题由两人认领，上传解题记录，再由第三人完成复核。">
+ </div></section>
+ <section class="wrap block tour" id="tour">
+   <div class="kicker">01 <i></i> WORKSPACE</div>
+   <div class="sectiontop">
+     <h2>从队员的视角看比赛</h2>
+     <div class="options" aria-label="选择截图" role="group">
+       <button data-shot="board" aria-pressed="true">题目工作台</button>
+       <button data-shot="progress" aria-pressed="false">比赛概览</button>
+       <button data-shot="export" aria-pressed="false">资料交接</button>
+     </div>
+   </div>
+   <figure>
+     <button id="enlarge" aria-label="放大查看当前截图">
+      <img id="screen" src="assets/board.png" width="1360" height="968" alt="含多人认领、复核人与三类附件的题目详情页">
+      <span><svg><use href="#zoom"/></svg>放大</span>
+     </button>
+     <figcaption><span id="legend" aria-live="polite">每题都能找到认领人、复核人、附件和队友笔记。</span><small>实机截图 · 虚构训练数据</small></figcaption>
+   </figure>
+ </section>
+ <dialog id="big"><form method="dialog"><button aria-label="关闭放大图片">关闭 ×</button></form><img src="assets/board.png" alt="放大后的工作台截图"></dialog>
+ <section id="workflow" class="workflow"><div class="wrap block">
+   <div class="kicker">02 <i></i> TEAM RELAY</div>
+   <h2>跟一题走完全程</h2>
+   <p class="lead">以训练题「回声时刻」为例，看看每次交接要留下什么。</p>
+   <ol class="flow">
+    <li><div>01</div><h3>导入与认领</h3><p>队长批量导入题单。小满和青禾共同认领，原始表格放入题目附件。</p><code>echo.csv</code></li>
+    <li><div>02</div><h3>记录与解答</h3><p>青禾标出重复行，小满记录去重规则、计算步骤和结果，上传解题文档。</p><code>writeup.md</code></li>
+    <li><div>03</div><h3>独立复核</h3><p>阿远从站点小计重新核对结果，上传复核记录，点击「我已复核」。</p><code>review.md</code></li>
+    <li><div>04</div><h3>交接与归档</h3><p>选择需要的记录与原件，导出分目录的交接包。比赛结束后，队长归档。</p><code>handoff.zip</code></li>
+   </ol>
+   <div class="limits"><div><b>512 <small>MiB</small></b>单个附件上限</div><div><b>3 <small>个</small></b>附件区，每区 10 个文件</div><div><b>1 <small>GiB</small></b>交接包所选原件总量上限</div><div><b>200 <small>题</small></b>每场比赛容量</div></div>
+ </div></section>
+ <section class="wrap block" id="start">
+   <div class="kicker">03 <i></i> QUICK START</div>
+   <h2>选择你的使用方式</h2>
+   <p class="lead">如果已经有队长发来的团队网址，直接在浏览器打开，用邀请码注册即可。</p>
+   <div class="modes">
+    <div role="group" aria-label="选择使用方式" class="switch">
+     <button data-mode="local" aria-pressed="true"><strong>我想先试用</strong>本机独立运行<svg><use href="#arrow"/></svg></button>
+     <button data-mode="lan" aria-pressed="false"><strong>我们在同一局域网</strong>由一台电脑开服<svg><use href="#arrow"/></svg></button>
+     <button data-mode="cloud" aria-pressed="false"><strong>队友分布在不同城市</strong>自建 HTTPS 服务器<svg><use href="#arrow"/></svg></button>
+    </div>
+    <div class="guide" aria-live="polite">
+      <article id="local">
+       <h3>在自己的电脑上开始</h3>
+       <ol><li>安装 Python 3.10 或更高版本，下载并完整解压源码 ZIP。</li>
+       <li>Windows 双击 <code>client/start.bat</code>。Linux 在解压后的项目根目录执行下方命令。</li>
+       <li>保持终端打开。把 <code>Initial admin code</code> 后的一次性代码填入网页「初始化码」，创建队长账号和第一场比赛。</li></ol>
+       <div class="command"><code>sh client/start.sh</code><button>复制</button></div>
+       <a href="https://github.com/F1rmW4r3/RelayCTF/blob/main/client/README.md#第一次启动">阅读桌面端指南 <svg><use href="#out"/></svg></a>
+      </article>
+      <article id="lan" hidden>
+       <h3>在同一网络里组队</h3>
+       <ol><li>选一台保持在线的电脑作为主机，准备 Python 和 OpenSSL。</li>
+       <li>Windows 双击 <code>client/host.bat</code>。Linux 可执行下方命令。主机填写自己当前的局域网 IPv4。</li>
+       <li>成员核对主机提供的证书指纹，连接团队地址。只分享公用证书，私钥留在主机。</li></ol>
+       <div class="command"><code>sh client/host.sh</code><button>复制</button></div>
+       <a href="https://github.com/F1rmW4r3/RelayCTF/blob/main/client/README.md#多台电脑组队">阅读内网连接指南 <svg><use href="#out"/></svg></a>
+      </article>
+      <article id="cloud" hidden>
+       <h3>把工作台部署到 Ubuntu 服务器</h3>
+       <ol><li>先查看部署说明，核对公网 IPv4、HTTPS 证书、访问范围和适用的服务要求。</li>
+       <li>在源码根目录运行下方打包命令，将生成的 Server ZIP 传到服务器解压。</li>
+       <li>首次安装用 <code>install.sh</code>，已有 v0.11.0 IP 版用 <code>upgrade.sh</code>。升级前留出备份空间。</li></ol>
+       <div class="command"><code>python3 -B package.py</code><button>复制</button></div>
+       <a href="https://github.com/F1rmW4r3/RelayCTF/blob/main/server/README.md">阅读服务器部署指南 <svg><use href="#out"/></svg></a>
+      </article>
+    </div>
+   </div>
+ </section>
+ <section class="wrap block faq" id="faq">
+  <div><div class="kicker">04 <i></i> FAQ</div><h2>常见问题</h2></div>
+  <div>
+   <details open><summary>这里可以直接登录比赛工作台吗？</summary><p>这里是项目介绍页，展示的是虚构数据。参赛队员请使用队长提供的工作台地址。新用户可下载源码，在自己的设备上创建团队。</p></details>
+   <details><summary>标记「已复核」会加分吗？</summary><p>复核只记录核对人员。进度、认领和复核相互独立。工作台只统计手动标记为「已完成」的题目，正式成绩以比赛平台为准。</p></details>
+   <details><summary>需要购买 AI 服务吗？</summary><p>分工、记录、复核和导出均可独立使用。个人桌面助手按需接入。比赛前请确认主办方允许使用的工具，以及可以共享的资料范围。</p></details>
+   <details><summary>为什么浏览器扩展只能采集 16 MiB？</summary><p>扩展从网页直接带回资料时按批次限制大小。更大的文件可先下载到电脑，再到工作台的题目、WP 或复核附件区上传，单个最大 512 MiB。</p></details>
+   <details><summary>比赛资料存放在哪里？</summary><p>账号、比赛记录和附件都保存在服务主机的 SQLite 数据库中。保存或迁移数据前先备份。请勿公开数据库、初始化码、证书私钥或登录信息。</p></details>
+  </div>
+ </section>
+</main>
+<footer><div class="wrap"><a href="#top" class="logo"><img src="assets/icon.svg" alt="" width="32" height="28">Relay<span>CTF</span></a><span>v0.12.0 · GPL-3.0-only</span><a href="https://github.com/F1rmW4r3/RelayCTF">查看 GitHub 仓库 <svg><use href="#out"/></svg></a></div></footer>
+</body>
+</html>

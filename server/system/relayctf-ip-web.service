@@ -1,0 +1,22 @@
+[Unit]
+Description=RelayCTF IP-only TLS endpoint
+After=network-online.target relayctf-ip.service
+Wants=network-online.target relayctf-ip.service
+
+[Service]
+Type=notify
+ExecStartPre=/usr/sbin/haproxy -c -q -f /etc/relayctf-ip/haproxy.cfg
+ExecStart=/usr/sbin/haproxy -Ws -f /etc/relayctf-ip/haproxy.cfg
+ExecReload=/usr/sbin/haproxy -c -q -f /etc/relayctf-ip/haproxy.cfg
+ExecReload=/bin/kill -USR2 $MAINPID
+Restart=on-failure
+RestartSec=4
+KillMode=mixed
+SuccessExitStatus=143
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

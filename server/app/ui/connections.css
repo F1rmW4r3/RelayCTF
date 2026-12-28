@@ -1,0 +1,111 @@
+/* Connection picker and per-client setup */
+#bot .activeProvider{gap:7px;align-items:center}
+.activeProvider b{font-size:.94rem;color:#263959;overflow-wrap:anywhere}
+.activeProvider span,.accessOption em,.stepNo{background:#e7eeff;color:#2e56c7;font-size:.75rem;font-weight:600;flex:none;border-radius:6px;padding:3px 7px}
+#bot #agentInfo{overflow-wrap:anywhere}
+.accessStart{max-width:465px;margin:5px auto 0}
+.accessStart h3{font-size:1.06rem;letter-spacing:.01em}
+.accessStart p{font-size:.85rem;line-height:1.65;color:#53647e;margin:5px 0 18px}
+.accessOption{display:grid;grid-template-columns:34px minmax(0,1fr) 11px;gap:10px;align-items:start;text-align:left;background:white;border:1px solid #dbe4f5;border-radius:12px;padding:16px 13px;white-space:normal;width:100%;margin:12px 0;line-height:1.55}
+.accessOption:first-of-type{border-color:#b2c6fa;box-shadow:0 2px 5px #314e8610}
+.accessOption:hover{border-color:#668ef3;background:#fafcff}
+.accessOption strong{font-size:.91rem;font-weight:600;color:#182d50}
+.accessOption .providerIcon{width:34px;height:34px;display:grid;place-items:center;background:#eaf0ff;color:#305cdf;border-radius:10px}
+.accessOption:nth-of-type(2) .providerIcon{background:#e4f6f1;color:#147960}
+.accessOption em{font-style:normal;padding:2px 5px;margin-left:6px;white-space:nowrap;display:inline-block;font-size:.7rem}
+.accessOption small{display:block;margin-top:7px;line-height:1.65}
+.accessOption>span:last-child{align-self:center;font-size:1.3rem;color:var(--sub)}
+.accessStart .detectText{font-size:.775rem;line-height:1.6;margin:12px 4px 0;overflow-wrap:anywhere}
+.accessStart .accessNotice{padding:12px 14px;background:white;border-radius:10px}
+.localFoot{border-top:1px solid var(--line);margin-top:22px;padding:14px 0;text-align:center}
+.localFoot small{display:block;font-size:.76rem}
+#modal:has(.connectionSetup){width:min(94vw,583px);scrollbar-width:thin}
+.connectionSetup :is(button,summary,input):focus-visible{outline-offset:2px}
+.accessModes,.providerRow{display:flex;align-items:stretch;justify-content:space-between;gap:5px}
+.accessModes{padding:4px;border-radius:11px;background:#eff3fa}
+.accessModes button{flex:auto;padding:8px 5px;color:#495c77;white-space:normal;font-size:.86rem}
+.accessModes [aria-pressed=true]{background:white;color:#244ecf;box-shadow:0 1px 5px #1831581a;font-weight:600}
+.providerRow{margin:16px 0 9px;flex-wrap:wrap}
+.providerRow button{border:1px solid var(--line);padding:8px 9px;flex:auto;font-size:.84rem;line-height:1.35}
+.providerRow [aria-pressed=true]{border-color:#a9c0fa;background:#eef4ff;color:#204dce}
+.providerStatus,.grantButtons,.accessBottom{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.providerStatus{justify-content:space-between;font-size:.81rem;color:#536781;margin:6px 0 2px}
+.providerStatus button{font-size:.81rem}
+.setupStep{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start;gap:12px;padding:13px 0}
+.setupStep+.setupStep{border-top:1px solid #eef1f7}
+.stepNo{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;padding:0;font:600 .8rem var(--mono)}
+.setupStep h3{font-size:.93rem;font-weight:600;line-height:24px}
+#mb .connectionSetup p{color:#53647f;line-height:1.65;margin:5px 0 8px;font-size:.85rem}
+#mb .connectionSetup code{font: .8rem var(--mono);color:#284c9e;background:#ecf1fa;padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+#mb .connectionSetup :is(#harnessReport,#clientReport,#diag){font-size:.8rem;color:var(--sub);margin-top:6px;overflow-wrap:anywhere}
+#mb .grantTarget{overflow-wrap:anywhere;font-size:.92rem;font-weight:600;margin-top:6px;color:#224bc6}
+#mb .grantState{color:#147157}
+#mb .connectionSetup .oldLink{border-radius:7px;background:#fff4df;padding:8px 12px;color:#825329;font-size:.82rem;overflow-wrap:anywhere}
+.grantCheck{display:flex;align-items:center;gap:6px;font-size:.85rem;color:#405272;margin:10px 0 12px}
+.grantCheck input{margin:0;accent-color:var(--blue)}
+.grantButtons button{max-width:100%;white-space:normal}
+.connectMore{border-top:1px solid var(--line);padding:12px 0 5px}
+.connectionSetup summary{cursor:pointer;font-size:.865rem;color:#425b89}
+.advancedBody{margin-top:8px;border-radius:10px;background:#f7f9fc;padding:12px}
+.advancedBody button{margin-top:5px;white-space:normal}
+.advancedBody :is(#clientReport,#diag):empty{display:none}
+.advancedBody #checkBridge{margin-top:10px}
+.manualSetup{margin-top:10px}
+.accessBottom{justify-content:center;margin-top:9px}
+.accessBottom button{font-size:.825rem}
+@media(max-width:520px){
+ .connectionSetup .providerRow button{font-size:.78rem;padding:8px 5px;white-space:normal}
+ .accessModes button{font-size:.795rem}
+ .setupStep{gap:8px}
+ .accessOption{padding:13px 11px;gap:9px}
+}
+@media(max-height:620px){
+ .accessStart p{margin-bottom:10px}
+ .accessOption{margin:8px 0;padding-block:11px}
+ .accessStart .localFoot{margin-top:10px;padding-top:8px}
+}
+
+.setupButtons,.setupTest{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.setupButtons{margin:10px 0 4px}
+.setupTest{margin-top:6px}
+.setupTest .link{font-size:.81rem}
+#mb .setupTest #harnessReport{margin:0;flex:1 1 175px}
+.setupSuccess{background:#edf9f4;border:1px solid #c6eadb;padding:12px 14px;border-radius:9px;margin-top:8px;font-size:.86rem}
+.setupSuccess b{display:flex;align-items:center;gap:6px;color:#137255}
+#mb .setupSuccess p{color:#255b4b;margin-bottom:5px}
+.setupSuccess summary{font-size:.79rem}
+.restorePanel{padding-block:3px 11px;border-bottom:1px solid #dde3ec;margin-bottom:8px}
+#restoreDesktop{color:#983e2b}
+.connectionSetup[inert]{opacity:.75}
+
+#quickBar{position:sticky;top:0;z-index:3;padding:7px 12px;margin:12px 0;border:1px solid #ccdaf9;background:#f3f7ff;border-radius:10px;box-shadow:0 3px 12px #233c7209}
+.shareRow,#liveNotes,#skipPreview{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.shareRow{font-size:.8rem;color:#335186;line-height:1.5}
+.shareRow+.shareRow{border-top:1px solid #dde7fa;padding-top:5px;margin-top:5px}
+.shareRow b,.shareRow span{margin-right:auto;overflow-wrap:anywhere}
+.shareRow .link,#liveNotes .link{font-size:.8rem;padding:5px}
+#liveNotes{justify-content:flex-end;margin:5px 0}
+.shareScope{background:#f2f7ff;border:1px solid #d9e6fd;padding:14px;border-radius:10px;margin:14px 0;text-align:left;overflow-wrap:anywhere}
+.shareScope p{margin:5px 0;color:#355699;font-size:.84rem}
+.shareScope small{color:var(--sub);line-height:1.6}
+#bot .desktopPanel{margin-top:8px}
+.desktopPanel .grantButtons{margin:10px 0}
+.desktopPanel .webChat{margin:10px 0;padding:7px 0;white-space:normal}
+#skipPreview{font-size:.78rem;color:#50627f;margin-bottom:6px}
+#skipPreview input{margin:0}
+#skipPreview:has(:checked){font-weight:600;color:#98540d}
+.packActions{flex-wrap:wrap}
+
+/* A single personal destination, with independent grants per client. */
+[data-agent-target]{width:auto;max-width:100%;min-width:110px;font-size:.82rem;padding:6px 28px 6px 9px;border:1px solid #bdcbea;background-color:#fff;font-weight:550;color:#264377}
+#liveNotes{margin-block:10px;gap:8px;font-size:.81rem;color:#3e557d}
+#liveNotes .link{color:#365ccd}
+.shareRow>span>b{color:#203b79}
+.shareRow .primary{font-size:.82rem}
+.packActions [data-agent-target]{min-height:38px;flex:auto}
+@media(max-width:600px){
+ .packActions [data-agent-target]{flex:1 1 42%;min-width:0}
+ #quickBar{padding:7px;max-height:38vh;overflow-y:auto}
+ .shareRow>span{flex-basis:100%}
+ .shareRow>button.link{padding:3px 4px}
+}
