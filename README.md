@@ -1,7 +1,8 @@
 <div align="center">
-  <img src="docs/assets/cover.svg" width="100%" alt="RelayCTF · 一张题单，串起整场比赛。自托管的 CTF 团队协作工作台。">
+  <a href="https://f1rmw4r3.github.io/RelayCTF/"><img src="docs/assets/cover.svg" width="100%" alt="RelayCTF · 一张题单，串起整场比赛。自托管的 CTF 团队协作工作台。"></a>
   <p>
-    <strong><a href="https://github.com/F1rmW4r3/RelayCTF/archive/refs/heads/main.zip">下载完整源码</a></strong>
+    <strong><a href="https://f1rmw4r3.github.io/RelayCTF/">浏览项目展示页</a></strong>
+    &nbsp; · &nbsp; <strong><a href="https://github.com/F1rmW4r3/RelayCTF/archive/refs/heads/main.zip">下载完整源码</a></strong>
     &nbsp; · &nbsp; <a href="#start">快速开始</a>
     &nbsp; · &nbsp; <a href="#tour">界面预览</a>
     &nbsp; · &nbsp; <a href="server/README.md">服务器部署</a>
@@ -19,7 +20,7 @@
 
 ![工作台实拍。左侧为进度与题单，右侧为认领人、复核人、三类附件和共享记录](docs/assets/board.png)
 
-> 图中是用虚构训练数据拍摄的真实界面。新建工作台从空白账号和比赛开始。下载源码后，双击 [docs/index.html](docs/index.html) 可离线浏览交互介绍页。
+> 图中是用虚构训练数据拍摄的真实界面。新建工作台从空白账号和比赛开始。[在线切换界面预览和部署方式](https://f1rmw4r3.github.io/RelayCTF/#tour)，或下载源码后双击 `docs/index.html` 离线浏览。
 
 <table>
   <tr>
