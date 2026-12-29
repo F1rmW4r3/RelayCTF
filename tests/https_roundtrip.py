@@ -103,6 +103,13 @@ with tempfile.TemporaryDirectory() as d:
         t=api('addFiles',member,id=tid,section='wp',materials=[dict(name='test.bin',upload=key)])['tasks'][0]
         f=t['files'][0]
         assert f['section']=='wp' and f['id']==key and f['sha256']==total.hexdigest()
+        api('adminOverview',member,status=403)
+        api('deleteFile',member,id=tid,file=key,version=t['version'])
+        api('downloadPart',leader,file=key,part=0,status=400)
+        recycle=api('adminOverview',leader,view='trash')['rows']
+        assert len(recycle)==1 and recycle[0]['actor']=='Member'
+        api('restore',leader,entry=recycle[0]['id'])
+        print('team deletion, download blocked, audit and restoration OK')
         read=hashlib.sha256()
         for index in range(size//step):
             part=api('downloadPart',leader,file=key,part=index)

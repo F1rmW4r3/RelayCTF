@@ -4,7 +4,7 @@ DEVELOPMENT.md
 LICENSE
 README.md
 client/README.md
-client/RelayCTF-0.12.0.bat
+client/RelayCTF-0.13.0.bat
 client/accounts.py
 client/assistant_local.py
 client/batches.py
@@ -32,6 +32,7 @@ client/join.bat
 client/join.py
 client/join.sh
 client/live.py
+client/management.py
 client/ownership.py
 client/personal.py
 client/probe_dsh.mjs
@@ -69,6 +70,8 @@ client/ui/connections.css
 client/ui/connections.js
 client/ui/handoff.js
 client/ui/index.html
+client/ui/management.css
+client/ui/management.js
 client/ui/materials.css
 client/ui/materials.js
 client/ui/references.js
@@ -97,6 +100,7 @@ server/app/batches.py
 server/app/cloud.py
 server/app/imports.py
 server/app/live.py
+server/app/management.py
 server/app/ownership.py
 server/app/relay.py
 server/app/relay_version.py
@@ -109,6 +113,8 @@ server/app/ui/connections.css
 server/app/ui/connections.js
 server/app/ui/handoff.js
 server/app/ui/index.html
+server/app/ui/management.css
+server/app/ui/management.js
 server/app/ui/materials.css
 server/app/ui/materials.js
 server/app/ui/references.js

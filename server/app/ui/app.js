@@ -4,6 +4,7 @@ const all=s=>Array.from(document.querySelectorAll(s));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cats=["Web","Pwn","Reverse","Crypto","Misc","其他","Mobile","IoT","Blockchain","AI","OSINT","Forensics","Hardware","待确认"], states=['待认领','进行中','待复核','已完成'], kinds=['笔记','已确认','待核实'];
 const paths={
+ trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
  bell:'<path d="M5 10a7 7 0 0 1 14 0c0 6 2 5 2 8H3c0-3 2-2 2-8M10 21h4"/>',
  import:'<path d="M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5"/>',
  trophy:'<path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 3v5m-5 1h10"/>',
@@ -28,7 +29,7 @@ const icon=(name,size=17)=>'<svg aria-hidden="true" width="'+size+'" height="'+s
 all('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon,el.id==='help'?19:17));
 const opts=(arr,current)=>arr.map(a=>'<option '+(a===current?'selected':'')+'>'+esc(a)+'</option>').join('');
 $('#category').insertAdjacentHTML('beforeend',opts(cats));
-$('#state').insertAdjacentHTML('beforeend',opts([...states,'已复核','未复核','我复核的']));
+$('#state').insertAdjacentHTML('beforeend',opts([...states,'已复核','未复核','我复核的','待我整理','待我复核','WP 已收录']));
 let board, selected=sessionStorage.relaySelected||'', me='', token=sessionStorage.relayToken||'',contest=Number(sessionStorage.relayContest)||1;
 let tab='notes',focus='',opened=null,pending=0,timer,locked=false;
 let drafts={},chatDrafts={},chatSizes={};
@@ -56,7 +57,7 @@ const sectionName=f=>fileSections[sectionOf(f)];
 const reviewedBy=t=>(t.reviewers||[]).join('、')||'尚未复核';
 function reviewControls(t){
  const people=t.reviewers||[], mine=people.includes(me), label=reviewedBy(t);
- return '<div class="toolbar reviews"><span class="muted">复核人'+(people.length?' · '+people.length:'')+'</span>'+
+ return '<div class="toolbar reviews"><span class="muted">题目复核'+(people.length?' · '+people.length:'')+'</span>'+
    '<button class="outline editOwners" data-do="reviewers" title="'+esc(label)+'" aria-label="选择已复核人员" '+(readonly()?'disabled':'')+'>'+
    (people.length?'<span class="ownerFaces">'+people.slice(0,3).map(ava).join('')+'</span>':'')+
    '<span class="ownerNames">'+esc(people.length||readonly()?label:'选择复核人')+'</span>'+icon('down',14)+'</button>'+
@@ -66,8 +67,9 @@ function reviewControls(t){
 function fileModules(t){
  return '<div class="fileModules">'+Object.entries(fileSections).map(([key,label])=>{
     const files=t.files.filter(f=>sectionOf(f)===key);
+    const tip=key==='wp'?'初稿、AI 会话、修改稿':key==='review'?'复核记录、终版压缩包':'';
     return '<section class="fileModule" data-group="'+key+'"><div class="row sectionHead"><h2>'+label+
-      ' <small>'+files.length+'</small></h2>'+(readonly()?'':'<button class="link" data-do="attach" data-section="'+key+
+      ' <small>'+files.length+'</small>'+(tip?'<span class="fileHint">'+tip+'</span>':'')+'</h2>'+(readonly()?'':'<button class="link" data-do="attach" data-section="'+key+
       '" aria-label="上传'+label+'">'+icon('add',15)+'上传</button>')+'</div>'+
       (key==='problem'?pendingSummary(t):'')+(files.length?'<div class="files">'+files.map(fileButton).join('')+'</div>':'')+'</section>'
  }).join('')+'</div><div id="filePreview"></div>'
@@ -81,6 +83,9 @@ function moveFile(id){
 }
 function matchesState(t,st){
  if(!st)return true;
+ if(st==='待我整理')return t.handoff?.editor===me&&['待整理','整理中','需修改'].includes(t.handoff.stage);
+ if(st==='待我复核')return t.handoff?.checker===me&&t.handoff.stage==='待复核';
+ if(st==='WP 已收录')return t.handoff?.stage==='已收录';
  if(st==='我负责的')return ownersOf(t).includes(me);
  if(st==='我复核的')return t.reviewers?.includes(me);
  if(st==='已复核')return !!t.reviewers?.length;
@@ -133,13 +138,13 @@ async function sync(force=false){
    if(locked)return;
    $('#connection').textContent=(location.protocol==='https:'||window.joinedTeam)?'团队已连接':'本机已连接';$('#connection').className='connection';
    if(b.same||pending||(board&&(b.rev<board.rev||(!force&&b.rev===board.rev))))return;
-   const old=current()?.version,lockChanged=!!board?.archived!==!!b.archived||!!board?.contests.length!==!!b.contests.length;
+   const oldId=selected, old=current()?.version,lockChanged=!!board?.archived!==!!b.archived||!!board?.contests.length!==!!b.contests.length;
    if(b.contest!==contest)return;
    if(board&&!force)notifyChanges(board,b);
    board=b;
    me=b.user.name;
    if(!current())selected=b.tasks[0]?.id||'';
-   render(force||lockChanged||old!==current()?.version);
+   render(force||lockChanged||oldId!==selected||old!==current()?.version);
  }catch(e){
    $('#connection').textContent='连接中断';$('#connection').className='connection error';
    if(!board&&!locked&&contest!==1&&e.message==='比赛不存在'){
@@ -157,6 +162,8 @@ async function act(op,p={},opts={}){
    if(op==='newContest'){switchContest(b.contest);return true}
    if(!board||b.rev>=board.rev)board=b;
    if(op==='create'||op==='import'){selected=b.tasks[0].id;tab='notes';focus='';opened=null;pane('detail')}
+   if(op==='deliver'){selected=p.id;tab='notes';focus='';opened=null;pane('detail')}
+   if(!current()){selected=board.tasks[0]?.id||'';tab='notes';focus='';opened=null}
    if(opts.dismiss)closeModal();
    if(opts.clearNote)delete drafts[oldId];
    if(opts.clearChat)delete chatDrafts[oldId];
@@ -183,9 +190,9 @@ function list(){
  if(!board)return;
  const q=$('#search').value.toLowerCase().trim(), cat=$('#category').value,st=$('#state').value;
  renderFilters(st);
- const shown=board.tasks.filter(t=>(!cat||cat===t.category)&&matchesState(t,st)&&(t.title+' '+t.category+' '+(t.tags||[]).join(' ')+' '+(t.pendingFiles||[]).join(' ')+' '+ownerText(t)+' '+(t.reviewers||[]).join(' ')+' '+t.desc+' '+t.notes.map(n=>n.body).join(' ')).toLowerCase().includes(q));
+ const shown=board.tasks.filter(t=>(!cat||cat===t.category)&&matchesState(t,st)&&(t.title+' '+t.category+' '+(t.tags||[]).join(' ')+' '+(t.pendingFiles||[]).join(' ')+' '+ownerText(t)+' '+(t.reviewers||[]).join(' ')+' '+[t.handoff?.editor,t.handoff?.checker,t.handoff?.stage,...t.files.map(f=>f.name)].join(' ')+' '+t.desc+' '+t.notes.map(n=>n.body).join(' ')).toLowerCase().includes(q));
  $('#amount').textContent=shown.length;
- $('#items').innerHTML=shown.map(t=>'<button class="item '+(t.id===selected?'active':'')+'" data-select="'+t.id+'"><span class="row"><span class="compact">'+badge(t.category)+'<span class="pts">'+esc(t.points)+' pts</span></span>'+statusTag(t.status)+'</span><span class="row"><b>'+esc(t.title)+'</b>'+(t.reviewers?.length?'<span class="reviewMark" title="已复核 · '+esc(reviewedBy(t))+'" aria-label="已复核">'+icon('check',13)+'</span>':'')+faces(t)+'</span></button>').join('')||'<div class="empty">'+(board.tasks.length?'没有匹配的题目。':!board.contests.length?'尚未创建比赛。':readonly()?'暂无题目。':'点击右上角的 ＋ 创建题目。')+'</div>'
+ $('#items').innerHTML=shown.map(t=>'<button class="item '+(t.id===selected?'active':'')+'" data-select="'+t.id+'"><span class="row"><span class="compact">'+badge(t.category)+'<span class="pts">'+esc(t.points)+' pts</span></span>'+statusTag(t.status)+'</span><span class="row"><b>'+esc(t.title)+'</b>'+(t.reviewers?.length?'<span class="reviewMark" title="已复核 · '+esc(reviewedBy(t))+'" aria-label="已复核">'+icon('check',13)+'</span>':'')+faces(t)+'</span>'+(t.handoff?'<small class="flowItem">WP · '+esc(t.handoff.stage)+'　'+esc(t.handoff.stage==='待复核'||t.handoff.stage==='已收录'?t.handoff.checker:t.handoff.editor)+'</small>':'')+'</button>').join('')||'<div class="empty">'+(board.tasks.length?'没有匹配的题目。':!board.contests.length?'尚未创建比赛。':readonly()?'暂无题目。':'点击右上角的 ＋ 创建题目。')+'</div>'
 }
 function detail(){
  const t=current(), root=$('#detail');
@@ -195,10 +202,10 @@ function detail(){
    return
  }
  if(!t){if(readonly()){root.innerHTML='<div class="empty">本场比赛还没有题目</div>';return}root.innerHTML='<div class="empty"><h2>开始一次团队训练</h2>新建第一道题，或请队长导入题单。<br><button class="primary" data-do="create">新建题目</button> <button class="outline" data-do="import">导入题单</button></div>';return}
- if(!t.files.some(f=>f.id===focus))focus=t.files[0]?.id||'';
+ if(!t.files.some(f=>f.id===focus)){focus=t.files[0]?.id||'';opened=null}
  const note=drafts[t.id]||{}, scroll=root.scrollTop;
- root.innerHTML='<div class="row taskActions"><div class="tlabel">'+badge(t.category)+'<span class="pts">'+esc(t.points)+' pts</span></div><div class="compact"><button class="outline matOpen" title="校对分类、题面与附件" data-do="edit">'+icon('import',15)+'导入资料</button><button class="outline" data-do="export">'+icon('download',16)+'导出复盘</button><button class="primary" data-do="pack">'+icon('copy',16)+'选择资料<span id="packCount"></span></button></div></div>'+
- '<h1>'+esc(t.title)+'</h1>'+labelSummary(t)+ownerControls(t)+reviewControls(t)+
+ root.innerHTML='<div class="row taskActions"><div class="tlabel">'+badge(t.category)+'<span class="pts">'+esc(t.points)+' pts</span></div><div class="compact">'+removalButton('deleteTask',t.id,'删除题目')+'<button class="outline matOpen" title="校对分类、题面与附件" data-do="edit">'+icon('import',15)+'导入资料</button><button class="outline" data-do="export">'+icon('download',16)+'导出复盘</button><button class="primary" data-do="pack">'+icon('copy',16)+'选择资料<span id="packCount"></span></button></div></div>'+
+ '<h1>'+esc(t.title)+'</h1>'+labelSummary(t)+ownerControls(t)+reviewControls(t)+deliveryLine(t)+
  '<div id="quickBar" hidden></div>'+
  '<div class="statement"><div class="row sectionHead"><h2>'+(t.desc?quickPick('desc','题面')+' ':'')+'题面</h2>'+(t.desc?'<button class="link" data-do="copyDesc">'+icon('copy',14)+'复制题面</button>':'')+'</div>'+
  '<p class="desc">'+esc(t.desc||'')+'</p>'+(!t.desc?readonly()?'<span class="muted">暂无题面</span>':'<button class="matEmpty" data-do="edit"><b>补全题面与附件</b><span>粘贴题面或拖入文件，核对后一次共享</span></button>':'')+'</div>'+
@@ -206,7 +213,7 @@ function detail(){
  '<div class="tabs"><button data-tab="notes" class="'+(tab==='notes'?'active':'')+'">共享记录 <small>'+t.notes.length+'</small></button><button data-tab="events" class="'+(tab==='events'?'active':'')+'">活动记录</button></div>'+
  (tab==='notes'?'<div id="liveNotes"></div>':'')+
  (tab==='notes'?'<form class="composer" id="note"><textarea id="noteInput" maxlength="4000" rows="2" placeholder="记录发现、依据或留给队友的问题…" aria-label="共享记录" required>'+esc(note.text||'')+'</textarea><div class="row"><select aria-label="记录类型" id="kind">'+opts(kinds,note.kind)+'</select><button class="primary">发布记录</button></div></form>':'')+
- [...t[tab]].reverse().map((n,i)=>'<article class="note"><div class="notehead">'+ava(n.by)+'<b>'+esc(n.by)+'</b>'+(n.kind?'<span class="kind k'+kinds.indexOf(n.kind)+'">'+n.kind+'</span><span class="noteId">#'+(t.notes.length-i)+'</span>':'')+'<small title="'+esc(n.time)+'">'+when(n.time)+'</small>'+(n.kind?quickPick('n'+(t.notes.length-i),'笔记 #'+(t.notes.length-i))+'<button class="ic" data-copy-note="'+(t.notes.length-1-i)+'" aria-label="复制笔记" title="复制笔记">'+icon('copy',14)+'</button>':'')+'</div><p>'+esc(n.body)+'</p></article>').join('')+
+ [...t[tab]].reverse().map((n,i)=>'<article class="note"><div class="notehead">'+ava(n.by)+'<b>'+esc(n.by)+'</b>'+(n.kind?'<span class="kind k'+kinds.indexOf(n.kind)+'">'+n.kind+'</span><span class="noteId">#'+(n.seq??(t.notes.length-i))+'</span>':'')+'<small title="'+esc(n.time)+'">'+when(n.time)+'</small>'+(n.kind?quickPick('n'+(n.seq??(t.notes.length-i)),'笔记 #'+(n.seq??(t.notes.length-i)))+'<button class="ic" data-copy-note="'+(t.notes.length-1-i)+'" aria-label="复制笔记" title="复制笔记">'+icon('copy',14)+'</button>'+(n.by===me?removalButton('deleteNote',n.seq??(t.notes.length-i),'删除我的笔记'):''):'')+'</div><p>'+esc(n.body)+'</p></article>').join('')+
  (tab==='notes'&&!t.notes.length?'<div class="empty notesEmpty">还没有共享记录</div>':'');
  if(readonly())all('.toolbar button').forEach(b=>b.disabled=true);
  if(opened)preview();
@@ -339,7 +346,7 @@ async function showFile(id){
 function attach(section='problem'){openMaterials(current(),{filesOnly:true,section})}
 function taskMd(t){
  const clean=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/([\\\x60*_[\]#!|])/g,'\\$1').replace(/^([=-])/gm,'\\$1');
- const lines=['# '+clean(t.title),'',clean(board.team)+' · '+t.category+' · '+t.points+' pts · '+t.status,'','认领人 '+clean(ownerText(t)),'','复核人 '+clean(reviewedBy(t)),'','## 题面','',clean(t.desc||'未填写'),'','## 附件索引','',
+ const lines=['# '+clean(t.title),'',clean(board.team)+' · '+t.category+' · '+t.points+' pts · '+t.status,'','认领人 '+clean(ownerText(t)),'','复核人 '+clean(reviewedBy(t)),...(t.handoff?['','WP 交接 · '+clean(t.handoff.stage)+' · 整理 '+clean(t.handoff.editor||'待定')+' · 复核 '+clean(t.handoff.checker||'待定')+(t.handoff.final?' · 终版 '+clean(t.files.find(f=>f.id===t.handoff.final)?.name||''):'')]:[]),'','## 题面','',clean(t.desc||'未填写'),'','## 附件索引','',
  ...t.files.map(f=>'- '+sectionName(f)+' · '+clean(f.name)+' · '+bytes(f.size)+(f.sha256?' · SHA-256 '+f.sha256:f.readable?'':' · 仅登记'))];
  for(const k of ['已确认','待核实','笔记']){
    lines.push('','## '+k,'');

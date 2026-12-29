@@ -1,8 +1,8 @@
 "use strict";
-// References use the append-only order of shared notes in the selected task.
+// References use the stable numbers of shared notes in the selected task.
 function noteMatches(t,word,by,kind) {
  const needle=word.toLowerCase().trim();
- return t.notes.map((note,i)=>({...note,num:i+1})).reverse().filter(n=>
+ return t.notes.map((note,i)=>({...note,num:note.seq??(i+1)})).reverse().filter(n=>
    (!by||by===n.by)&&(!kind||kind===n.kind)&&
    (!needle||(n.body+' '+n.by+' #'+n.num).toLowerCase().includes(needle)));
 }

@@ -27,7 +27,7 @@
 <main>
  <section class="hero"><div class="wrap intro">
   <div>
-   <div class="eyebrow"><span class="version"><i></i>v0.12.0</span> CTF 团队协作工作台</div>
+   <div class="eyebrow"><span class="version"><i></i>v0.13.0</span> CTF 团队协作工作台</div>
    <h1>一张题单，<br><em>串起整场比赛<span>。</span></em></h1>
    <p>谁在做，谁复核，最新的解题笔记放在哪？<br>从赛前分工到赛后归档，让队友随时接得上。</p>
    <div class="actions">
@@ -62,10 +62,10 @@
    <h2>跟一题走完全程</h2>
    <p class="lead">以训练题「回声时刻」为例，看看每次交接要留下什么。</p>
    <ol class="flow">
-    <li><div>01</div><h3>导入与认领</h3><p>队长批量导入题单。小满和青禾共同认领，原始表格放入题目附件。</p><code>echo.csv</code></li>
-    <li><div>02</div><h3>记录与解答</h3><p>青禾标出重复行，小满记录去重规则、计算步骤和结果，上传解题文档。</p><code>writeup.md</code></li>
-    <li><div>03</div><h3>独立复核</h3><p>阿远从站点小计重新核对结果，上传复核记录，点击「我已复核」。</p><code>review.md</code></li>
-    <li><div>04</div><h3>交接与归档</h3><p>选择需要的记录与原件，导出分目录的交接包。比赛结束后，队长归档。</p><code>handoff.zip</code></li>
+    <li><div>01</div><h3>快速交接</h3><p>小满直接用题名建题，分享原始表格和进展。题面与分值可以稍后补录。</p><code>echo.csv</code></li>
+    <li><div>02</div><h3>整理 WP</h3><p>小满上传初稿和脱敏的 AI 会话。青禾补全计算过程，上传修改稿并标为待复核。</p><code>writeup.md</code></li>
+    <li><div>03</div><h3>独立复核</h3><p>阿远核对数据与文档。有问题可以退回修改，通过后将 WP 和会话终稿打包。</p><code>review.md</code></li>
+    <li><div>04</div><h3>收录终版</h3><p>阿远将终版包上传到复核区，选择对应文件并确认收录。全队可直接下载。</p><code>final.zip</code></li>
    </ol>
    <div class="limits"><div><b>512 <small>MiB</small></b>单个附件上限</div><div><b>3 <small>个</small></b>附件区，每区 10 个文件</div><div><b>1 <small>GiB</small></b>交接包所选原件总量上限</div><div><b>200 <small>题</small></b>每场比赛容量</div></div>
  </div></section>
@@ -100,7 +100,7 @@
        <h3>把工作台部署到 Ubuntu 服务器</h3>
        <ol><li>先查看部署说明，核对公网 IPv4、HTTPS 证书、访问范围和适用的服务要求。</li>
        <li>在源码根目录运行下方打包命令，将生成的 Server ZIP 传到服务器解压。</li>
-       <li>首次安装用 <code>install.sh</code>，已有 v0.11.0 IP 版用 <code>upgrade.sh</code>。升级前留出备份空间。</li></ol>
+       <li>首次安装用 <code>install.sh</code>，已有 v0.11.0 或 v0.12.0 IP 版用 <code>upgrade.sh</code>。升级前留出备份空间。</li></ol>
        <div class="command"><code>python3 -B package.py</code><button>复制</button></div>
        <a href="https://github.com/F1rmW4r3/RelayCTF/blob/main/server/README.md">阅读服务器部署指南 <svg><use href="#out"/></svg></a>
       </article>
@@ -111,6 +111,7 @@
   <div><div class="kicker">04 <i></i> FAQ</div><h2>常见问题</h2></div>
   <div>
    <details open><summary>这里可以直接登录比赛工作台吗？</summary><p>这里是项目介绍页，展示的是虚构数据。参赛队员请使用队长提供的工作台地址。新用户可下载源码，在自己的设备上创建团队。</p></details>
+   <details><summary>误删了资料怎么办？</summary><p>队长和队员都能删除题目、附件，个人只能单独删除自己的笔记。队长可从头像进入队长后台，查看日志并从回收站恢复。回收站保留原件，仍占用磁盘空间。</p></details>
    <details><summary>标记「已复核」会加分吗？</summary><p>复核只记录核对人员。进度、认领和复核相互独立。工作台只统计手动标记为「已完成」的题目，正式成绩以比赛平台为准。</p></details>
    <details><summary>需要购买 AI 服务吗？</summary><p>分工、记录、复核和导出均可独立使用。个人桌面助手按需接入。比赛前请确认主办方允许使用的工具，以及可以共享的资料范围。</p></details>
    <details><summary>为什么浏览器扩展只能采集 16 MiB？</summary><p>扩展从网页直接带回资料时按批次限制大小。更大的文件可先下载到电脑，再到工作台的题目、WP 或复核附件区上传，单个最大 512 MiB。</p></details>
@@ -118,6 +119,6 @@
   </div>
  </section>
 </main>
-<footer><div class="wrap"><a href="#top" class="logo"><img src="assets/icon.svg" alt="" width="32" height="28">Relay<span>CTF</span></a><span>v0.12.0 · GPL-3.0-only</span><a href="https://github.com/F1rmW4r3/RelayCTF">查看 GitHub 仓库 <svg><use href="#out"/></svg></a></div></footer>
+<footer><div class="wrap"><a href="#top" class="logo"><img src="assets/icon.svg" alt="" width="32" height="28">Relay<span>CTF</span></a><span>v0.13.0 · GPL-3.0-only</span><a href="https://github.com/F1rmW4r3/RelayCTF">查看 GitHub 仓库 <svg><use href="#out"/></svg></a></div></footer>
 </body>
 </html>

@@ -9,7 +9,7 @@ assert.deepEqual(manifest.permissions,['activeTab','scripting','storage']);
 assert(!manifest.host_permissions&&!manifest.content_scripts);
 const plain=x=>JSON.parse(JSON.stringify(x));
 const activated=[],callbacks={},data={},reloads=[],badges=[],writes=[],timers=new Map(),tabs={},listeners={1:[],2:[],3:[]};
-const urls={1:'http://127.0.0.1:18181/?v=0.12.0',2:'https://example.invalid/board#topics',3:'https://example.invalid/other'};
+const urls={1:'http://127.0.0.1:18181/?v=0.13.0',2:'https://example.invalid/board#topics',3:'https://example.invalid/other'};
 const store={get:async()=>structuredClone(data),set:async v=>Object.assign(data,structuredClone(v)),remove:async k=>delete data[k]};
 const event=k=>({addListener:fn=>callbacks[k]=fn});
 const runtimeId='local-simulation';

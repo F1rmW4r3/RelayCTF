@@ -3,6 +3,7 @@ import accounts
 import batches
 import ownership
 import transfers
+import management
 from live import LiveBoard
 import base64
 import hashlib
@@ -53,9 +54,9 @@ def store_file(db,t,who,name,size,body,section="problem"):
         db.execute('INSERT INTO files VALUES (?,?,?)',(key,t['id'],body))
     t['files'].insert(0,dict(id=key,name=name,size=size,section=section,by=who,readable=body is not None))
     t['events'].append(log(who,'上传'+transfers.SECTIONS[section]+' · '+name))
-    if body is not None:
+    if body is not None and section=='problem':
         msg=inspect_file(name,body)+'\n\n来源 · '+name
-        t['chat'].append(log('本地助手',msg,kind='bot',chart=distribution(name,body)))
+        t['chat'].append(log('本地助手',msg,kind='bot',sourceFile=key,chart=distribution(name,body)))
 def get_files(db,t):
     texts=dict(db.execute('SELECT id, body FROM files WHERE task=?',(t['id'],)))
     return [dict(f,text=texts.get(f['id'])) for f in t['files']]
@@ -175,6 +176,7 @@ class Board:
             """)
             accounts.setup(db)
             transfers.setup(db)
+            management.setup(db)
             db.execute('BEGIN IMMEDIATE')
             if not db.execute('SELECT 1 FROM meta').fetchone():
                 old=db.execute('SELECT body FROM board WHERE id=1').fetchone()
@@ -219,7 +221,7 @@ class Board:
         if op=='watch':return self.live.watch(self,p,token)
         result=self._board(p,token)
         if op=='batchAdd' and not (result['added'] or result['updated']):return result
-        if op not in ('read','task','inspect','download','downloadPart','plan','identity')+transfers.WRITES:
+        if op not in ('read','task','inspect','download','downloadPart','plan','identity','adminOverview')+transfers.WRITES:
             # Notify only after the transaction has committed.
             self.live.changed(logout=token if op=='logout' else None,
                               forget=p.get('name') if op=='member' else None)
@@ -229,14 +231,20 @@ class Board:
         op=field(p,'op',24)
         cid=p.get('contest',1)
         if type(cid) is not int or cid<1 or cid>2**31:raise ValueError('无效的比赛编号')
-        readonly=op in ('read','inspect','download','downloadPart','plan','identity','task')
+        readonly=op in ('read','inspect','download','downloadPart','plan','identity','task','adminOverview')
         with self.connect() as db:
             db.execute('BEGIN' if readonly else 'BEGIN IMMEDIATE')
             user=accounts.identity(db,token) if token is not None else None
+            if op in ('adminOverview','restore'):
+                if not user:raise accounts.Denied('此操作需要队长权限')
+                accounts.require_admin(user)
+                if op=='adminOverview':return management.overview(db,p,catalog(db),self.path)
             if user:
                 if op=='identity':return user
                 if op in ('logout','password','invite','member','revokeInvites'):
-                    return accounts.account_action(db,user,token,p)
+                    result=accounts.account_action(db,user,token,p)
+                    management.account_record(db,now(),user['name'],p)
+                    return result
                 if op in ('rename','newContest','archive','plan','import','batchAdd'):
                     accounts.require_admin(user)
                 if op=='join' or (not readonly and user['role']==accounts.GUEST):
@@ -262,6 +270,7 @@ class Board:
                     # Lazy upgrade: reads never rewrite a previous installation's data.
                     for item in b['tasks']:
                         item.setdefault('reviewers',[])
+                        management.number_notes(item)
                         for f in item['files']:f.setdefault('section','problem')
                         if 'owners' not in item:ownership.put(item,ownership.names(item))
                 elif op=='read' and cid==1 and not catalog(db):
@@ -284,7 +293,9 @@ class Board:
                 who=user['name'] if user else field(p,'who',24)
                 member=user['uid'] if user else who
                 if op in transfers.WRITES:return transfers.stage(db,p,member,cid,b['tasks'])
-                if op=='archive':
+                if op=='restore':
+                    management.restore(db,b,p,cid,who,log,now())
+                elif op=='archive':
                     if type(p.get('archived')) is not bool:raise ValueError('请选择归档状态')
                     b['archived']=p['archived']
                 elif op=='batchAdd':
@@ -303,6 +314,9 @@ class Board:
                 elif op!='newContest':
                     changed=self.change(db,b,p,who,op,member) is not False
             if changed:
+                if op in ('newContest','rename','archive'):
+                    action='新建比赛' if op=='newContest' else '比赛改名' if op=='rename' else '归档比赛' if b['archived'] else '恢复比赛'
+                    management.record(db,now(),who,cid,action,b['team'])
                 rev+=1
                 b['rev']=rev
                 enc=json.dumps(b,ensure_ascii=False)
@@ -327,18 +341,49 @@ class Board:
             if not pts.isdecimal():raise ValueError('分值需为整数')
             if len(b['tasks'])>=200:raise ValueError('工作区已达 200 题')
             t=task(who,one(p,'category',CATS),field(p,'title',64),field(p,'desc',4000,True),pts)
-            if p.get('claim'):
+            if p.get('quick') and any(batches.identity(v['category'],v['title'])==batches.identity(t['category'],t['title']) for v in b['tasks']):
+                raise ValueError('该分类已有同名题目，请在资料归属中选择已有题目')
+            if p.get('claim') or p.get('solved') is True:
                 ownership.put(t,[who])
-                t['status']='进行中'
+                t['status']='已完成' if p.get('solved') is True else '进行中'
+                if t['status']=='已完成':t['events'].append(log(who,'标记为已完成'))
             if 'materials' in p:upload_many(db,t,who,p,member)
             batches.merge_labels(t,p,CATS)
             batches.pending_files(t,p)
+            if 'handoff' in p:
+                management.handoff(t,p['handoff'],who,b['people'],log)
+                management.record(db,now(),who,p.get('contest',1),'安排交接',t['title']+' / '+t['events'][-1]['body'])
+            initial=field(p,'initialNote',4000,True)
+            if initial:management.add_note(t,log(who,initial,kind='笔记'),log)
             b['tasks'].insert(0,t)
         else:
             if not t:raise ValueError('该题不存在，请刷新')
-            if op in ('assign','reviewers','moveFile','status','edit','materials') and p.get('version')!=t['version']:
+            if op in ('assign','reviewers','moveFile','status','edit','materials','handoff','deliver')+management.REMOVALS and (type(p.get('version')) is not int or p['version']!=t['version']):
                 raise Conflict('队友刚刚更新了这道题，请确认最新状态后再操作。')
-            if op in ('assign','claim'):
+            if op in management.REMOVALS:
+                return management.remove(db,b,t,p,p.get('contest',1),who,log,now())
+            if op in ('handoff','deliver'):
+                changed=False
+                if op=='deliver':
+                    if p.get('solved') is True and t['status']!='已完成':
+                        if not ownership.names(t):ownership.put(t,[who])
+                        t['status']='已完成'
+                        t['events'].append(log(who,'标记为已完成'))
+                        changed=True
+                    count=len(t['files'])
+                    upload_many(db,t,who,p,member)
+                    changed=changed or len(t['files'])!=count
+                    batches.pending_files(t,{})
+                    initial=field(p,'initialNote',4000,True)
+                    if initial:
+                        management.add_note(t,log(who,initial,kind='笔记'),log)
+                        changed=True
+                if op=='handoff' or 'handoff' in p:
+                    if management.handoff(t,p.get('handoff'),who,b['people'],log):
+                        management.record(db,now(),who,p.get('contest',1),'更新交接',t['title']+' / '+t['events'][-1]['body'])
+                        changed=True
+                if not changed:return False
+            elif op in ('assign','claim'):
                 previous=ownership.names(t)
                 if op=='claim':
                     # BEGIN IMMEDIATE serializes additive joins. Never trust a supplied name.
@@ -377,6 +422,7 @@ class Board:
                 group=transfers.group(t,dest)
                 if len(group)>=10:raise ValueError('目标模块已有 10 个附件')
                 if any(f['name']==item['name'] for f in group):raise ValueError('目标模块已有同名附件')
+                management.detach_final(t,item,who,log)
                 item['section']=dest
                 batches.pending_files(t,{})
                 t['events'].append(log(who,'将「'+item['name']+'」移至'+transfers.SECTIONS[dest]))
@@ -423,8 +469,7 @@ class Board:
                 t['events'].append(log(who,'更新了题面'))
             elif op=='note':
                 note=log(who,field(p,'body',4000),kind=one(p,'kind',KINDS))
-                t['notes'].append(note)
-                t['events'].append(log(who,'添加了'+note['kind']+'记录'))
+                management.add_note(t,note,log)
             elif op=='ask':
                 q=field(p,'body',800)
                 a=answer(t,get_files(db,t),q,p.get('focus'))

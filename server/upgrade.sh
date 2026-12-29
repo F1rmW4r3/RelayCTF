@@ -15,14 +15,14 @@ fail() { echo "$*" >&2; exit 1; }
     fail '没有找到已初始化的 RelayCTF IP 版。已停止，未创建空数据库。'
 exec 9>"$base/.upgrade.lock"
 flock -n 9 || fail '已有升级任务正在执行。'
-if grep -Fqx "VERSION = '0.12.0'" "$base/app/relay_version.py"; then
-    echo '当前已是 v0.12.0，正在检查服务。'
+if grep -Fqx "VERSION = '0.13.0'" "$base/app/relay_version.py"; then
+    echo '当前已是 v0.13.0，正在检查服务。'
     "$tool" check
     exit
 fi
-grep -Fqx "VERSION = '0.11.0'" "$base/app/relay_version.py" || fail '当前版本不匹配，请先核对安装版本。'
-grep -Fqx "VERSION = '0.12.0'" app/relay_version.py || fail '升级包版本异常。'
-[[ -f app/transfers.py && -f app/ui/materials.js && -f app/ui/index.html ]] || fail '升级文件不完整。'
+grep -Fqx -e "VERSION = '0.11.0'" -e "VERSION = '0.12.0'" "$base/app/relay_version.py" || fail '当前版本不匹配，请先核对安装版本。'
+grep -Fqx "VERSION = '0.13.0'" app/relay_version.py || fail '升级包版本异常。'
+[[ -f app/management.py && -f app/ui/management.js && -f app/ui/management.css && -f app/transfers.py && -f app/ui/materials.js && -f app/ui/index.html ]] || fail '升级文件不完整。'
 systemctl is-active --quiet "$service" && systemctl is-active --quiet relayctf-ip-web.service ||
     fail '原工作台服务未运行，请先执行 sudo relay-ip status。'
 "$tool" check
@@ -41,7 +41,7 @@ for path in (db.parent,Path('/var/backups')):
         sys.exit('空间不足，备份需临时保留约两倍数据库大小和 256 MiB 余量。')
 sys.path.insert(0, str(Path('app').resolve()))
 import cloud
-assert cloud.VERSION=='0.12.0'
+assert cloud.VERSION=='0.13.0'
 PY
 bash -n ./relay-ip
 stage=$(mktemp -d "$base/.new-XXXXXXXX")
@@ -79,4 +79,4 @@ systemctl start "$service"
 "$tool" check
 [[ ! -e /run/relayctf-ip/initial-code ]] || fail '未能识别旧账号，已停止升级。'
 trap - EXIT INT TERM HUP
-echo '升级完成 · RelayCTF v0.12.0。请在原网址按 Ctrl+F5 刷新，使用原账号。'
+echo '升级完成 · RelayCTF v0.13.0。请在原网址按 Ctrl+F5 刷新，使用原账号。'

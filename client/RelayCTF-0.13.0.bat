@@ -1,7 +1,7 @@
 @echo off
 setlocal
-title RelayCTF v0.12.0
-echo RelayCTF v0.12.0 - Open only the address printed below. Keep this window open.
+title RelayCTF v0.13.0
+echo RelayCTF v0.13.0 - Open only the address printed below. Keep this window open.
 cd /d "%~dp0"
 if not exist "%~dp0relay_version.py" (
     echo Please extract the entire ZIP to a new folder before starting RelayCTF.

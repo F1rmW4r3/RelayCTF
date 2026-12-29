@@ -122,4 +122,102 @@ class Workflow(unittest.TestCase):
         self.assertEqual(t['reviewers'],[])
 
 
+    def test_handoff_and_final(self):
+        roles=dict(editor='队长甲',checker='小林',stage='待复核')
+        t=self.call('create',title='交接小组',points='0',category='待确认',quick=True,
+                    section='wp',initialNote='待整理',handoff=roles,solved=True,
+                    materials=[dict(name='draft.md',data=data(b'text')),dict(name='session.txt',data=data(b'private'))])['tasks'][0]
+        self.assertEqual(t['notes'][0]['seq'],1)
+        self.assertEqual(t['chat'],[])
+        self.assertEqual(t['status'],'已完成')
+        tid=t['id']
+        with self.assertRaises(ValueError):
+            self.call('create',title='交接小组',points='0',category='待确认',quick=True)
+        for invalid in (dict(editor='小林',checker='小林'),dict(editor='访客一'),dict(stage='无此阶段')):
+            with self.assertRaises(ValueError):self.call('handoff',id=tid,version=1,handoff=invalid)
+        t=self.call('deliver',self.other,id=tid,version=1,section='review',initialNote='核对完毕',
+                    materials=[dict(name='final.zip',data=data(b'final'))])['tasks'][0]
+        final=t['files'][0]['id']
+        complete=dict(roles,stage='已收录',final=final)
+        with self.assertRaises(Denied):self.call('handoff',id=tid,version=2,handoff=complete)
+        with self.assertRaises(Denied):
+            self.call('handoff',id=tid,version=2,handoff=dict(complete,checker='队长甲',editor='小林'))
+        with self.assertRaises(ValueError):
+            self.call('handoff',self.other,id=tid,version=2,handoff=dict(complete,final=t['files'][1]['id']))
+        with self.assertRaises(Conflict):self.call('handoff',self.other,id=tid,version=1,handoff=complete)
+        t=self.call('handoff',self.other,id=tid,version=2,handoff=complete)['tasks'][0]
+        self.assertEqual(t['handoff'],complete)
+        self.assertEqual((t['reviewers'],t['owners'],t['status']),([],['队长甲'],'已完成'))
+        t=self.call('moveFile',self.other,id=tid,version=3,file=final,section='wp')['tasks'][0]
+        self.assertNotIn('final',t['handoff'])
+        self.assertEqual(t['handoff']['stage'],'待复核')
+
+    def test_note_author_and_stable_numbers(self):
+        for who in (self.admin,self.other,self.admin):
+            self.call('note',who,id=self.id,kind='笔记',body='不应出现在日志的正文')
+        with self.assertRaises(Denied):
+            self.call('deleteNote',id=self.id,version=4,seq=2,who='小林')
+        with self.assertRaises(Denied):
+            self.call('deleteNote',self.other,id=self.id,version=4,seq=1,who='队长甲')
+        self.call('deleteNote',self.other,id=self.id,version=4,seq=2)
+        self.call('deleteNote',id=self.id,version=5,seq=3)
+        t=self.call('note',id=self.id,kind='待核实',body='追加')['tasks'][0]
+        self.assertEqual([r['seq'] for r in t['notes']],[1,4])
+        recent=self.call('adminOverview',view='trash')['rows'][:2]
+        self.assertNotIn('不应出现在日志的正文',str(recent))
+        self.assertEqual([r['actor'] for r in recent],['队长甲','小林'])
+        for r in recent:t=self.call('restore',entry=r['id'])['tasks'][0]
+        self.assertEqual([r['seq'] for r in t['notes']],[1,2,3,4])
+        self.assertEqual(t['notes'][1]['by'],'小林')
+        with self.assertRaises(ValueError):self.call('restore',entry=recent[0]['id'])
+
+    def test_delete_restore_permissions_and_dependencies(self):
+        t=self.call('create',title='演练回收',category='Misc',points='0',section='wp',
+                    materials=[dict(name='hello.txt',data=data(b'filedata')),dict(name='a.zip',data=data(b'zip'))])['tasks'][0]
+        tid=t['id']
+        fid,txt=[f['id'] for f in t['files']]
+        with self.assertRaises(Conflict):self.call('deleteFile',self.other,id=tid,version=9,file=fid)
+        with self.assertRaises(Denied):self.call('deleteTask',self.viewer,id=tid,version=1)
+        with self.assertRaises(Denied):self.call('deleteFile',self.viewer,id=tid,version=1,file=fid)
+        self.call('deleteFile',self.other,id=tid,version=1,file=fid)
+        self.call('deleteTask',self.other,id=tid,version=2)
+        self.assertIsNone(self.call('task',id=tid))
+        with self.assertRaises(ValueError):self.call('download',file=fid)
+        with self.assertRaises(ValueError):self.call('inspect',file=txt)
+        rows=self.call('adminOverview',view='trash')['rows']
+        key,child=rows[0]['id'],rows[1]['id']
+        for u in (self.other,self.viewer):
+            with self.assertRaises(Denied):self.call('adminOverview',u)
+            with self.assertRaises(Denied):self.call('restore',u,entry=key)
+        with self.assertRaises(ValueError):self.call('restore',contest=2,entry=key)
+        with self.assertRaises(ValueError):self.call('restore',entry=child)
+        self.call('archive',archived=True)
+        try:
+            with self.assertRaises(Denied):self.call('restore',entry=key)
+            with self.assertRaises(Denied):self.call('deleteTask',self.other,id=self.id,version=1)
+        finally:self.call('archive',archived=False)
+        t=self.call('restore',entry=key)['tasks'][0]
+        self.assertEqual(t['id'],tid)
+        self.assertEqual(self.call('inspect',file=txt)['text'],'filedata')
+        self.call('addFiles',id=tid,section='wp',materials=[dict(name='a.zip',data=data(b'new'))])
+        with self.assertRaises(ValueError):self.call('restore',entry=child)
+        t=self.call('task',id=tid)
+        self.call('moveFile',id=tid,version=t['version'],file=t['files'][0]['id'],section='problem')
+        self.call('restore',entry=child)
+        self.assertEqual(self.call('download',self.other,file=fid)['data'],data(b'zip'))
+
+    def test_log_paging_and_invites(self):
+        code=self.call('invite',role='队员')['code']
+        for _ in range(22):self.call('revokeInvites')
+        first=self.call('adminOverview')
+        second=self.call('adminOverview',page=2)
+        self.assertTrue(first['more'])
+        self.assertLess(second['rows'][0]['id'],first['rows'][-1]['id'])
+        for val in (code,self.admin,self.other,'payload','secret'):
+            self.assertNotIn(val,str([first,second]))
+        self.assertEqual(first['invites'],0)
+        self.assertGreater(first['size'],0)
+        self.assertGreater(first['total'],0)
+
+
 if __name__=='__main__':unittest.main()

@@ -7,7 +7,7 @@ server=base/'server'
 sys.path.insert(0,str(server/'app'))
 from relay import Board
 
-def rehearse(fault=''):
+def rehearse(fault='',prior='0.12.0'):
     with tempfile.TemporaryDirectory() as name:
         root=Path(name)
         installed=root/'base'
@@ -17,7 +17,7 @@ def rehearse(fault=''):
         for d in (installed,root/'cfg',tool.parent,data.parent,root/'backups',source):
             d.mkdir()
         (root/'cfg/address').write_text('RELAY_IP=93.184.216.34\n')
-        # Model a pre-upgrade database with no staging tables, reviewers or sections.
+        # Model both legacy data without sections and v0.12 workspaces with existing assignments.
         board=Board(data)
         token=board.dispatch(dict(op='bootstrap',name='旧队长',password=secrets.token_urlsafe(14),code=board.access.bootstrap))['token']
         board.dispatch(dict(op='newContest',name='旧比赛'),token)
@@ -27,14 +27,21 @@ def rehearse(fault=''):
         with closing(sqlite3.connect(data)) as db,db:
             b=json.loads(db.execute('SELECT body FROM board').fetchone()[0])
             t=b['tasks'][0]
-            del t['reviewers']
-            for f in t['files']: del f['section']
+            del t['lastNote'],t['notes'][0]['seq']
+            db.execute('DROP TABLE recycle')
+            db.execute('DROP TABLE audit_log')
+            if prior=='0.11.0':
+                del t['reviewers']
+                for f in t['files']: del f['section']
+                db.execute('DROP TABLE staging')
+                db.execute('DROP TABLE file_parts')
+            else:
+                t['reviewers']=['旧队长']
+                t['files'][0]['section']='wp'
             db.execute('UPDATE board SET body=?',(json.dumps(b),))
-            db.execute('DROP TABLE staging')
-            db.execute('DROP TABLE file_parts')
         shutil.copytree(server/'app',source/'app')
         shutil.copytree(server/'app',installed/'app')
-        (installed/'app/relay_version.py').write_text("VERSION = '0.11.0'\n")
+        (installed/'app/relay_version.py').write_text(f"VERSION = '{prior}'\n")
         (installed/'app/old_marker').touch()
         # Exercise the real backup implementation with the test database.
         (tool.parent/'systemctl').write_text('''#!/bin/bash
@@ -83,8 +90,14 @@ python3 -B -c "from pathlib import Path; import backup,os,sys;backup.backup(Path
             board=Board(data)
             task=board.dispatch({'op':'read'},token)['tasks'][0]
             assert task['notes'][0]['body']=='保留记录' and task['owners']==['旧队长']
-            assert not task['reviewers'] and all(f['section']=='problem' for f in task['files'])
+            assert task['notes'][0]['seq']==1 and task['lastNote']==1
+            assert not board.dispatch({'op':'adminOverview'},token)['trash']
+            if prior=='0.11.0':
+                assert not task['reviewers'] and all(f['section']=='problem' for f in task['files'])
+            else:
+                assert task['reviewers']==['旧队长'] and task['files'][0]['section']=='wp'
             assert [board.dispatch(dict(op='download',file=f['id']),token)['data'] for f in task['files']]==['AAEC','SGVsbG8=']
             board.dispatch(dict(op='moveFile',id=task['id'],version=task['version'],file=task['files'][0]['id'],section='wp'),token)
         print('Upgrade OK:',fault+' failure rollback' if fault else 'backup, migration, old account, owners, note, text/binary and repeat run')
+rehearse(prior='0.11.0')
 for mode in ('','check','backup'):rehearse(mode)

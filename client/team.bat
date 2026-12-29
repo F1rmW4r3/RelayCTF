@@ -1,2 +1,2 @@
 @echo off
-"%~dp0RelayCTF-0.12.0.bat" %*
+"%~dp0RelayCTF-0.13.0.bat" %*

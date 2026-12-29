@@ -60,11 +60,82 @@ with zipfile.ZipFile(sys.argv[1]) as z:
  await page.waitForSelector('.reviewBadge');
  assert.equal(await page.locator('.fileModules .file').count(),3);
  if(process.env.RELAY_SHOT)await page.screenshot({path:process.env.RELAY_SHOT});
+ await click('#quickDeliver');
+ await page.setInputFiles('#matFiles',[
+    {name:'接力_WP.md',mimeType:'text/plain',buffer:Buffer.from('draft')},
+    {name:'对话.txt',mimeType:'text/plain',buffer:Buffer.from('discussion')}
+ ]);
+ assert.equal(await page.inputValue('#matTitle'),'接力');
+ await page.fill('#deliverNote','请整理第一版');
+ await page.selectOption('#flow-editor',{label:'队员小林'});
+ await page.selectOption('#flow-checker',{label:'测试队长'});
+ const shot=async suffix=>{if(process.env.RELAY_SHOT)await page.screenshot({path:process.env.RELAY_SHOT.replace('.png','-'+suffix+'.png')})};
+ await page.check('#deliverSolved input');
+ await shot('quick');
+ await click('#mb .save');
+ await page.locator('h1').filter({hasText:'接力'}).waitFor();
+ assert.equal(await page.locator('[data-group=wp] .file').count(),2);
+ assert.equal(await page.locator('[data-do=status] .status').innerText(),'已完成');
+ assert.equal(await page.locator('.noteId').innerText(),'#1');
+ await click('#quickDeliver');
+ await page.selectOption('#matTarget',{index:1});
+ await page.selectOption('#matSection','review');
+ await page.setInputFiles('#matFiles',{name:'终版.zip',mimeType:'application/zip',buffer:Buffer.from('test')});
+ await page.fill('#deliverNote','已核对，待收录');
+ await click('#mb .save');
+ await page.waitForSelector('[data-group=review] .file');
+ await click('[data-manage-flow]');
+ await page.selectOption('#flow-stage',{label:'已收录'});
+ await page.selectOption('#flow-pack',{index:1});
+ await click('#mb .save');
+ await page.waitForSelector('.approvedPack');
+ await shot('handoff');
+ await page.selectOption('#state',{label:'WP 已收录'});
+ assert.equal(await page.locator('.item').count(),1);
+ await page.selectOption('#state',{value:''});
+ const remove=async target=>{
+    await click(target);await click('#mb .save');
+    await page.waitForSelector('#modal',{state:'hidden'})
+ };
+ await remove('[data-removal=deleteNote][data-key="1"]');
+ assert.equal(await page.locator('.noteId').innerText(),'#2');
+ await remove('[data-group=review] [data-removal=deleteFile]');
+ assert.equal(await page.locator('.approvedPack').count(),0);
+ await remove('[data-removal=deleteTask]');
+ await page.locator('h1').filter({hasText:'数据整理'}).waitFor();
+ await click('#profile');await click('#adminOpen');await click('[data-admin-view=trash]');
+ await page.waitForSelector('[data-restore]');
+ assert.equal(await page.locator('[data-restore]').count(),3);
+ await shot('admin');
+ for(let remaining=2;remaining>=0;remaining--){
+    await click('[data-restore]');await click('#mb .save');
+    await page.waitForSelector('#adminPanel');
+    assert.equal(await page.locator('[data-restore]').count(),remaining)
+ }
+ await click('[data-admin-view=audit]');
+ await page.locator('.auditRow').filter({hasText:'恢复笔记'}).waitFor();
+ await click('#modal [data-do=close]');
+ await page.locator('.item').filter({hasText:'接力'}).click();
+ assert.equal(await page.locator('.noteId').count(),2);
+ assert.equal(await page.locator('.fileModules .file').count(),3);
  await page.setViewportSize({width:390,height:844});
  await click('[data-pane=detail]');
  await page.waitForSelector('#detail .reviews');
  assert(await page.locator('#detail').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await click('#profile');await click('#adminOpen');
+ await page.waitForSelector('#adminPanel');
+ assert(await page.locator('#modal').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await click('#modal [data-do=close]');
+ await click('[data-pane=list]');
+ await click('#quickDeliver');
+ assert(await page.locator('#modal').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await click('#modal [data-do=close]');
+ await click('[data-pane=detail]');
+ await remove('[data-removal=deleteTask]');
+ await page.locator('h1').filter({hasText:'数据整理'}).waitFor();
+ await remove('[data-removal=deleteTask]');
+ await page.waitForSelector('#detail [data-do=create]');
  assert.deepEqual(errors,[]);
- console.log('Browser OK: login, reviewers, filters, 3 sections, 17 MiB byte comparison, ZIP, move, reload and mobile layout');
+ console.log('Browser OK: login, reviewers, filters, 3 sections, 17 MiB byte comparison, ZIP, move, quick delivery, approval, deletion, admin recovery, reload and mobile layout');
  } finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

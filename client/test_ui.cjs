@@ -8,7 +8,7 @@ function node(s) {
     options:[],querySelectorAll:()=>[],classList:{toggle(){},add(){},remove(){}},setAttribute(){},insertAdjacentHTML(){},addEventListener(){},
     focus(){},setSelectionRange(a,b){this.selectionStart=a;this.selectionEnd=b},querySelector:sub=>node(s+' '+sub),showModal(){this.open=true},close(){this.open=false}};
 }
-const dom={documentElement:{dataset:{version:'0.12.0'}},body:node('body'),querySelector:s=>s==='#findOwner'?null:node(s),
+const dom={documentElement:{dataset:{version:'0.13.0'}},body:node('body'),querySelector:s=>s==='#findOwner'?null:node(s),
   querySelectorAll:s=>s==='[data-quick]'?quick:s==='[data-owner]'?boxes:s==='[data-owner]:checked'?boxes.filter(x=>x.checked):[],
   addEventListener:(event,f)=>(events[event]??=[]).push(f)};
 const context=vm.createContext({document:dom,console,sessionStorage:{},location:{protocol:'http:'},Blob,TextEncoder,atob,crypto:require('node:crypto').webcrypto,
@@ -21,6 +21,7 @@ run(load('app.js'));
 node('#bot').hidden=true;
 run(load('workspace.js'));
 run(load('handoff.js'));
+run(load('management.js'));
 run(load('references.js'));
 run(load('team.js').replace('\nboot();','\n'));
 run(load('materials.js'));

@@ -22,11 +22,12 @@ def search(rows,author='',keyword='',kind='',page=1,limit=8,chars=4000,before=No
     if not all(isinstance(v,str) for v in (author,keyword,kind)) or (kind and kind not in KINDS):
         raise ValueError('请检查作者、关键词和笔记标记。')
     needle=keyword.strip().casefold()
-    ceiling=len(rows) if numbers is None else max(numbers,default=0)
+    if numbers is None:numbers=[r.get('seq',i) for i,r in enumerate(rows,1)]
+    ceiling=max(numbers,default=0)
     last=ceiling if before is None else before
     if type(last)!=int or not 0<=last<=ceiling:
         raise ValueError('记录范围已变化，请从第一页重新查询。')
-    hits=[(i,r) for i,r in zip(range(1,len(rows)+1) if numbers is None else numbers,rows)
+    hits=[(i,r) for i,r in zip(numbers,rows)
           if i<=last and (not author or r['by'].casefold()==author.strip().casefold())
           and (not kind or r.get('kind')==kind)
           and (not needle or needle in r['body'].casefold())]
@@ -34,6 +35,10 @@ def search(rows,author='',keyword='',kind='',page=1,limit=8,chars=4000,before=No
     subset=hits[max(0,end-limit):end]
     return {'命中':len(hits),'页码':page,'还有更早记录':end>limit,'截至编号':last,
             '记录':[record(i,r,chars,needle) for i,r in subset]}
+
+
+def note_index(t):
+    return {n.get('seq',i):n for i,n in enumerate(t['notes'],1)}
 
 
 def parse_request(t,body):
@@ -63,7 +68,8 @@ def parse_request(t,body):
     if not 1<=limit<=10:raise ValueError('每次提取 1 至 10 条记录，更多内容可在引用面板里查找。')
     ids=list(dict.fromkeys(int(x) for x in re.findall(r'@笔记[#＃](\d{1,8})',body)))
     if len(ids)>5:raise ValueError('一次最多精确引用 5 条完整笔记。')
-    if any(i<1 or i>len(t['notes']) for i in ids):raise ValueError('笔记编号不存在，请重新选择。')
+    indexed=note_index(t)
+    if any(i not in indexed for i in ids):raise ValueError('笔记编号不存在，请重新选择。')
     return author,keyword,kind,limit,ids
 
 
@@ -80,7 +86,8 @@ def packet(t,body,options,history):
     no_notes=bool(re.search(r'(?:不要|不带|别|无需|排除|忽略)(?:附上|带上|查看|参考|使用|看)?(?:共享)?笔记',body))
     if no_notes and ids:raise ValueError('问题同时引用并排除了笔记，请核对后重试。')
     if ids:
-        result['共享笔记']=[record(i,t['notes'][i-1]) for i in ids]
+        indexed=note_index(t)
+        result['共享笔记']=[record(i,indexed[i]) for i in ids]
         filters=['按编号引用']
     elif not no_notes and ('@共享笔记' in body or '@关键词[' in body or '@队友' in body or
                            options.get('notes') is True) and not only_events:

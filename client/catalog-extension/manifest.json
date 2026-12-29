@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "RelayCTF 题单同步",
   "description": "同步可见题单和原始标签，核对题面、公开附件和待补文件名，在本机工作台确认共享。",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "minimum_chrome_version": "106",
   "permissions": [
     "activeTab",

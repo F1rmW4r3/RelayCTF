@@ -6,13 +6,14 @@ import tempfile
 
 root=Path(__file__).resolve().parent
 dist=root.parent/'dist'
-version='0.12.0'
+version='0.13.0'
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 def shared():
-    for name in ('relay_version.py','ownership.py','batches.py','transfers.py','ui/app.js',
+    for name in ('relay_version.py','ownership.py','batches.py','transfers.py','management.py','ui/app.js',
+                 'ui/management.css','ui/management.js','ui/references.js',
                  'ui/handoff.js','ui/materials.js','ui/materials.css','ui/workspace.js'):
         if (root/'client'/name).read_bytes()!=(root/'server/app'/name).read_bytes():
             raise SystemExit('共享文件不一致 '+name)

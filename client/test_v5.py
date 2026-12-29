@@ -31,6 +31,13 @@ class ReferenceTests(unittest.TestCase):
     def packet(self,question,**opts):
         return references.packet(self.t,question,{'notes':True,**opts},[])
 
+    def test_reference_holes(self):
+        for i,n in enumerate(self.t['notes'],1):n['seq']=i
+        del self.t['notes'][1]
+        with self.assertRaises(ValueError):self.packet('引用 @笔记#2')
+        self.assertIn('记录 3 ',self.packet('引用 @笔记#3')['共享笔记'][0]['记录'])
+        self.assertEqual(references.search(self.t['notes'])['截至编号'],25)
+
     def test_plain_natural_question(self):
         q='只看小林最近三条笔记，还有哪些信息没核实？'
         data=self.packet(q)
@@ -151,6 +158,15 @@ class DeskTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.tool('context',tid=self.second)
         with self.assertRaises(ValueError):self.desk('preview',route='mcp',body='资料')
         self.assertFalse(self.p.inbox or self.p.running or self.p.previews)
+
+    def test_deleted_note_cannot_be_read_from_selection(self):
+        self.share('n1')
+        t=self.api('task',id=self.first)
+        self.api('deleteNote',id=self.first,version=t['version'],seq=1)
+        with self.assertRaises(ValueError):self.tool('context')
+        self.api('note',id=self.first,kind='笔记',body='追加')
+        self.share('n2')
+        self.assertEqual(self.tool('context')['共享笔记'][0]['编号'],2)
 
     def test_preserves_picked_data_but_live_notes_reflect_new_entries(self):
         self.share('n1')

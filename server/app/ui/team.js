@@ -8,6 +8,7 @@ function refreshAccess(){
  document.body.classList.toggle('readOnly',readonly());
  document.body.classList.toggle('limited',!canManage());
  $('#new').hidden=readonly();
+ $('#quickDeliver').hidden=readonly();
  $('#import').hidden=readonly()||!canManage();
  window.refreshCatalog?.();window.refreshMaterialBinding?.();
  $('#profile').title=me+' · '+board.user.role+' · 账号与成员';
@@ -52,6 +53,7 @@ function accountPanel(){
    '<div class="person">'+ava(u.name)+'<span>'+esc(u.name)+(u.name===me?'（我）':'')+'</span><small>'+(u.disabled?'已停用':(online.includes(u.name)?'在线 · ':'')+u.role)+'</small>'+
    (canManage()&&u.role!=='队长'?'<button class="link" data-manage="'+i+'">管理</button>':'')+'</div>').join('');
  modal('账号与成员','<div class="row"><button class="outline" id="password">修改密码</button><button class="outline" id="logout">退出登录</button></div>'+
+   (canManage()?'<button id="adminOpen" class="outline">'+icon('chart')+'队长后台 · 日志与回收站</button>':'')+
    '<div class="people">'+members+'</div>'+
    (canManage()?'<div class="row"><button class="primary" id="invite">邀请成员</button><button class="link" id="revokeAll">撤销未用邀请</button></div>':''));
  $('#logout').onclick=handle(async()=>{await api({op:'logout'});resetLogin()});
@@ -131,6 +133,8 @@ function importPanel(){
 }
 $('#import').onclick=importPanel;
 function notifyChanges(old,next){
+ const removed=old.tasks.filter(t=>!next.tasks.some(n=>n.id===t.id));
+ if(removed.length&&!$('#modal').open)msg('队友已移除 '+removed.length+' 题 · '+removed[0].title+'，可联系队长恢复');
  const changed=next.tasks.filter(t=>t.version!==old.tasks.find(a=>a.id===t.id)?.version);
  if(!changed.length)return;
  const added=changed.filter(t=>!old.tasks.some(x=>x.id===t.id));
@@ -163,7 +167,7 @@ function asBase64(file){
 function fileButton(f){
  return '<span class="fileGroup">'+quickPick('f'+f.id,f.name)+'<button class="file" data-file="'+f.id+'">'+icon(/\.csv$/i.test(f.name)?'table':'file',17)+'<span>'+esc(f.name)+'</span><small>'+(f.readable||f.stored?bytes(f.size):'仅登记')+'</small></button>'+
   (f.stored||f.readable?'<button class="ic" title="下载附件" aria-label="下载 '+esc(f.name)+'" data-download="'+f.id+'">'+icon('download',16)+'</button>':'')+
-  (readonly()?'':'<button class="ic moveFile" aria-label="移动 '+esc(f.name)+'" data-move="'+f.id+'">移动</button>')+'</span>'
+  (readonly()?'':'<button class="ic moveFile" aria-label="移动 '+esc(f.name)+'" data-move="'+f.id+'">移动</button>'+removalButton('deleteFile',f.id,'删除附件 '+f.name))+'</span>'
 }
 function binaryInfo(f){
  modal('附件详情','<p>'+esc(f.name)+' · '+bytes(f.size)+'</p><p>SHA-256</p><pre>'+esc(f.sha256)+'</pre><p>请在隔离环境中处理未知附件。</p><button class="primary" data-download="'+f.id+'">下载附件</button>')

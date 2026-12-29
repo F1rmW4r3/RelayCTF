@@ -1,0 +1,69 @@
+#quickDeliver{margin:0 16px 12px;min-height:37px;padding:7px 12px;justify-content:flex-start;color:#254cbd;background:#eff4ff;border:1px solid #ceddff;font-weight:600}
+#quickDeliver:hover{background:#e3edff}
+#quickDeliver small{margin-left:auto;color:#4a65a0;font-size:.76rem}
+.flowItem{color:#3f5f9b;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.delivery{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:14px 0;padding:11px 14px;background:#f5f8ff;border:1px solid #e0e8fb;border-radius:10px;font-size:.86rem}
+.delivery>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}
+.delivery b+span{padding:2px 7px;border-radius:5px;background:#e1ebff;color:#2353bc;font-size:.78rem}
+.delivery .deliveryPeople{color:#415477;gap:5px 14px}
+.delivery .link{margin-left:auto}
+.delivery.filed{background:#f2fbf8;border-color:#c5eadf}
+.filed b+span{background:#d6f4e8;color:#137456}
+.approvedPack{width:100%;justify-content:flex-start;color:#0a735a;padding:3px 0;min-width:0}
+.approvedPack span{overflow:hidden;text-overflow:ellipsis}
+.flowRoles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.flowRoles .field{min-width:0}
+#matForm.quickDelivery .matActions,#matForm.quickDelivery #matMissing,#matForm.quickDelivery #matLabels,
+#matForm.quickDelivery #matClaim,#matForm.quickDelivery .matHelp,#matForm.quickDelivery label:has(#matDesc),#matForm.quickDelivery label:has(#matPoints){display:none}
+#matForm.quickDelivery .matFields{grid-template-columns:minmax(0,1fr) minmax(92px,26%)}
+#matForm.quickDelivery .deliverDest{order:1}
+#matForm.quickDelivery :is(#deliverTip,#matDrop,#matQueue,#matProgress,#matExisting,#matClaim,#deliverSolved){order:2}
+#matForm.quickDelivery textarea{min-height:62px}
+#matForm.quickDelivery{gap:10px}
+#matForm.quickDelivery #matProgress:empty{display:none}
+#deliveryForm>small,#flow-final small{display:block;margin-bottom:15px}
+#deliveryForm>b,.removeConfirm b{overflow-wrap:anywhere}
+#deliveryForm p,#adminPanel p,.removeConfirm p{margin:10px 0 16px;font-size:.86rem;color:#50607e;line-height:1.7}
+#mb:has(.removeConfirm) .save{background:#bb343d}
+.removeConfirm{margin-bottom:20px}
+.removal:hover,.removal:focus-visible{background:#fff0ef;color:#be2530}
+#adminOpen{width:100%;margin-top:12px;color:var(--blue)}
+#modal:has(#adminPanel){width:min(94vw,760px);max-height:92dvh}
+.adminHeader,.adminTabs,.auditRow{display:flex;align-items:center;gap:12px}
+.adminHeader{flex-wrap:wrap;gap:3px 12px}
+.adminHeader small{margin-right:auto}
+.adminMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.adminMetrics>div{background:#f4f7fc;border:1px solid #e6edf9;border-radius:10px;padding:12px;display:grid;gap:4px}
+.adminMetrics b{font-size:1.14rem;font-variant-numeric:tabular-nums}
+.adminMetrics small{font-size:.75rem}
+.adminTabs{border-bottom:1px solid var(--line)}
+.adminTabs button{border-radius:0;border-bottom:2px solid transparent}
+.adminTabs [aria-pressed=true]{color:var(--blue);border-color:var(--blue);font-weight:600}
+.adminRows{max-height:39dvh;overflow:auto;margin-bottom:15px;scrollbar-width:thin}
+.auditRow{justify-content:space-between;border-bottom:1px solid var(--line);padding:11px 4px;font-size:.86rem;overflow-wrap:anywhere}
+.auditRow small{display:block;font-size:.78rem;margin-bottom:3px}
+.auditRow>small{flex:none}
+.auditRow button{color:var(--blue)}
+@media(max-width:680px){
+ .adminMetrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0}
+ .adminMetrics>div{padding:8px}
+ .adminMetrics b{font-size:1rem}
+ .delivery{gap:6px}
+ .delivery>small,.deliveryPeople{order:2;width:100%}
+ .fileModule .fileGroup .ic{width:30px}
+ .fileModule .fileGroup .moveFile{width:38px}
+ .fileGroup .file{padding-inline:6px}
+ .notehead{flex-wrap:wrap;gap:5px}
+ .notehead .ic{width:27px}
+}
+.fileModule .fileHint{color:var(--sub);font-size:.77rem;font-weight:400}
+@media(max-width:560px){.fileModule .fileHint{display:none}}
+@media(min-width:941px) and (max-width:1120px){main.withBot .fileHint{display:none}}
+#matForm{grid-template-columns:minmax(0,1fr)}
+#matDrop{white-space:normal;grid-template-columns:minmax(0,1fr)}
+#matForm .matFields label,#matQueue span,#deliverRoles,#matForm>small{min-width:0;overflow-wrap:anywhere}
+@media(max-width:500px){
+ #matForm.quickDelivery .matFields label:first-child{grid-column:auto}
+ #matForm.quickDelivery{gap:8px}
+ #matForm.quickDelivery #matDrop{padding:10px}
+}

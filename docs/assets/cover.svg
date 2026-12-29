@@ -7,7 +7,7 @@
 <text x="64" y="217" font-size="38" font-weight="700" fill="#132648">一张题单，串起整场比赛。</text>
 <text x="67" y="267" font-size="22" fill="#506284">自托管的 CTF 团队协作工作台</text>
 <g transform="translate(66 311)" font-family="monospace" font-size="16" font-weight="bold">
-<rect width="112" height="36" rx="8" fill="#3158ed"/><text x="20" y="24" fill="white">v0.12.0</text>
+<rect width="112" height="36" rx="8" fill="#3158ed"/><text x="20" y="24" fill="white">v0.13.0</text>
 <rect x="124" width="168" height="36" rx="8" fill="#e3eaff"/><text x="148" y="24" fill="#2b4cba">Python 3.10+</text>
 <rect x="304" width="125" height="36" rx="8" fill="#cef4e9"/><text x="322" y="24" fill="#087258">GPL-3.0</text></g>
 <svg xmlns="http://www.w3.org/2000/svg" x="652" y="-15" width="580" height="430" viewBox="0 0 620 460" fill="none" font-family="'Inter','Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">

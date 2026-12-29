@@ -70,9 +70,10 @@
     let loading=false,saving=false,missing=[];
     const sourceTags=config.tags||[],sourceHints=config.hints||[];
     const incomingFiles=config.pendingFiles||[];
-    const only=config.filesOnly, initialSection=config.section||'problem';
-    const html='<div id="matForm" class="'+(only?'onlyUploads':'')+'">'+
-       (only?'<label class="field">'+esc(task.title)+' · 保存到<select id="matSection">'+
+    const quick=config.quick, only=config.filesOnly, initialSection=config.section||'problem';
+    const html='<div id="matForm" class="'+(quick?'quickDelivery':only?'onlyUploads':'')+'">'+
+       (quick?'<small>题名即可建题，题面和分值可稍后补。也可直接向已有题目提交材料。</small>':'')+
+       (only||quick?'<label class="field deliverDest">'+(only?esc(task.title)+' · ':'')+'保存到<select id="matSection">'+
           Object.entries(fileSections).map(([key,label])=>'<option value="'+key+'" '+(key===initialSection?'selected':'')+'>'+label+'</option>').join('')+'</select></label>':'')+
        (choose?'<label class="field">资料归属 · '+esc(board.team||'当前比赛')+'<select id="matTarget">'+
        '<option value="">新建题目</option>'+board.tasks.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+' · '+esc(t.category)+' · '+esc(t.points)+' pts</option>').join('')+'</select></label>':'')+
@@ -84,16 +85,19 @@
        '<div class="matActions"><button type="button" class="link" id="matRead">导入 TXT / MD</button>'+
        '<input type="file" hidden id="matDoc" accept=".txt,.md"><button type="button" class="link" id="matReplace" hidden>仅用新题面</button>'+
        '<span id="matCount" class="muted"></span></div>'+
-       '<div id="matMissing"></div>'+(only?'':'<b>题目附件</b>')+
+       '<div id="matMissing"></div>'+(only||quick?'':'<b>题目附件</b>')+
+       (quick?'<label class="field">交接笔记 · 可选<textarea name="initialNote" id="deliverNote" rows="2" maxlength="4000" placeholder="进展、需要队友处理的事，或留空"></textarea></label>'+
+       '<div id="deliverRoles"></div><small id="deliverTip"></small>':'')+
        '<button type="button" id="matDrop">拖入附件，或点击多选文件<small>单个最多 512 MiB，每个模块 10 个。同名同内容自动跳过。</small></button>'+
        '<input type="file" id="matFiles" hidden multiple><div id="matQueue"></div><div id="matProgress" role="status"></div><div class="muted" id="matExisting"></div>'+
+       (quick?'<label id="deliverSolved"><input type="checkbox" class="check" name="solved"> 本题已解出，标记为已完成（无人认领时由我认领）</label>':'')+
        '<label id="matClaim"><input type="checkbox" class="check" name="claim">同时认领新题</label>'+
        '<details class="matHelp"><summary>如何从详情页带回题面和附件？</summary><p>收起本窗口，先在本机工作台点一次扩展，再到详情页或弹窗点同一个扩展。选择部分文字可替换自动识别的题面。勾选可读的公开附件，带回这里预览。需要登录的文件请自行下载后拖入。确认前请去除私人信息。</p></details></div>';
-    modal(only?'上传附件':choose?'核对导入资料':task?'题面与附件':'新建题目',form(html,'确认共享'),async p=>{
+    modal(quick?'快速交接':only?'上传附件':choose?'核对导入资料':task?'题面与附件':'新建题目',form(html,'确认共享'),async p=>{
        if(loading||saving)return msg('正在读取文件，请稍候');
-       const target=task, section=only?$('#matSection').value:'problem';
+       const target=task, section=(only||quick)?$('#matSection').value:'problem';
        if(only&&!files.length)return msg('请先选择要上传的文件');
-       if(!only&&!p.title.trim())return msg('请填写题名');
+       if(!only&&!target&&!p.title.trim())return msg('请填写题名');
        if(!target&&board.tasks.some(t=>clean(t.title)===clean(p.title)&&t.category===p.category))
           return msg('此分类已有同名题目，请选择已有题目或修改题名');
        if(!target&&choose&&board.tasks.some(t=>clean(t.title)===clean(p.title))&&!$('#matNewCopy')?.checked){
@@ -101,9 +105,22 @@
           info.innerHTML='<label><input type="checkbox" id="matNewCopy" class="check"> 确认新建另一道同名题</label>';
           return msg('已存在同名题目。请在「资料归属」选择已有题目，或勾选确认新建。')
        }
-       if(!only&&Array.from(p.desc).length>4000)return msg('题面最多 4000 字，可将长文本作为附件');
+       if(!only&&!quick&&Array.from(p.desc).length>4000)return msg('题面最多 4000 字，可将长文本作为附件');
        const pendingFiles=missing.filter(name=>!files.some(f=>f.name===name));
        if(pendingFiles.length>10)return msg('请将待补清单缩减至 10 项以内');
+       const extra={};
+       if(quick){
+          const roles=readRoles(), prev=target?.handoff;
+          extra.solved=!!p.solved;
+          if(roles.editor&&roles.editor===roles.checker)return msg('整理人和复核人请选不同队员');
+          if(prev&&(roles.editor!==prev.editor||roles.checker!==prev.checker)){
+             if(prev.stage==='已收录')return msg('如需重新安排已收录的材料，请从题目内更新交接阶段');
+             extra.handoff={...roles,stage:prev.stage}
+          }else if(!prev&&(roles.editor||roles.checker||(files.length&&section!=='problem'))){
+             extra.handoff={...roles,stage:section==='review'?'待复核':'待整理'}
+          }
+          if(target&&!files.length&&!p.initialNote.trim()&&!extra.handoff&&!extra.solved)return msg('请添加笔记、附件或指定交接人');
+       }
        saving=true;
        const block=$('#matForm');
        block.inert=true;
@@ -115,6 +132,13 @@
        try{
           const materials=await prepare(files,target,section,active,staged,stop.signal);
           if(!active()||!materials)return;
+          if(quick){
+             const packet={section,materials,initialNote:p.initialNote,...extra};
+             if(target)Object.assign(packet,{id:target.id,version:target.version});
+             else Object.assign(packet,{quick:true,title:p.title,category:p.category,points:'0',claim:p.claim});
+             saved=await act(target?'deliver':'create',packet,{dismiss:true,text:target?'交接已补充':'已建题并共享'});
+             return
+          }
           if(only){
              saved=await act('addFiles',{id:target.id,section,materials},{dismiss:true,text:fileSections[section]+'已保存'});
              return
@@ -180,12 +204,32 @@
        desc.value=d?.desc??join(t?.desc||'',incoming);
        $('#matClaim').hidden=!!t;
        const existing=()=>{
-          const section=only?$('#matSection').value:'problem';
+          const section=(only||quick)?$('#matSection').value:'problem';
           const n=t?.files.filter(f=>sectionOf(f)===section).length||0;
           $('#matExisting').textContent=t?fileSections[section]+'已有 '+n+' / 10 个，原文件保留。':''
        };
        existing();
-       if(only)$('#matSection').onchange=existing;
+       if(quick){
+          const h=t?.handoff;
+          $('#deliverSolved').hidden=t?.status==='已完成';
+          $('#deliverSolved input').checked=false;
+          $('#deliverRoles').innerHTML=rolesHTML(h);
+          for(const key of ['editor','checker']){
+             const el=$('#flow-'+key);
+             if(h?.[key]&&!board.people.includes(h[key])){
+                el.add(new Option(h[key]+'（已停用）',h[key],true,true))
+             }
+             el.disabled=h?.stage==='已收录'
+          }
+          for(const el of [title,cat,pts,desc])el.disabled=!!t;
+          $('#matForm .matFields').hidden=!!t;
+          const tip=()=>{
+            const section=$('#matSection').value;
+            $('#deliverTip').textContent=({wp:'初稿、AI 会话、修改稿可一起上传。请先移除会话中的个人信息和密钥。',review:'上传核对后的终版压缩包。指定复核人可在题目中确认收录。',problem:'原始题目附件。题面可在「导入资料」中补充。'})[section];
+            existing()
+          };
+          $('#matSection').onchange=tip;tip()
+       }else if(only)$('#matSection').onchange=existing;
        $('#matReplace').hidden=!(incoming&&t?.desc&&incoming.trim()!==t.desc.trim());
        count()
     };
@@ -226,6 +270,9 @@
        const next=Array.from(items);
        const problem=limit([...files,...next]);
        if(problem)return msg(problem);
+       if(quick&&!task&&!title.value.trim()&&next.length){
+          title.value=next[0].name.replace(/\.[^.]+$/,'').replace(/[-_ ]+(wp|writeup|初稿|修改稿|终版|会话)$/i,'').slice(0,64)
+       }
        files.push(...next);paint()
     }
     const picker=$('#matFiles'), panel=$('#matForm');

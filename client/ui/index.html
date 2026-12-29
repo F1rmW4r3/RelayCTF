@@ -1,24 +1,26 @@
 <!doctype html>
-<html lang="zh-CN" data-version="0.12.0">
+<html lang="zh-CN" data-version="0.13.0">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RelayCTF v0.12.0 · 团队工作台</title>
+<title>RelayCTF v0.13.0 · 团队工作台</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=0.12.0">
-<link rel="stylesheet" href="agents.css?v=0.12.0">
-<link rel="stylesheet" href="team.css?v=0.12.0">
-<link rel="stylesheet" href="workspace.css?v=0.12.0">
-<link rel="stylesheet" href="connections.css?v=0.12.0">
-<link rel="stylesheet" href="materials.css?v=0.12.0">
-<script src="app.js?v=0.12.0" defer></script>
-<script src="workspace.js?v=0.12.0" defer></script>
-<script src="handoff.js?v=0.12.0" defer></script>
-<script src="team.js?v=0.12.0" defer></script>
-<script src="materials.js?v=0.12.0" defer></script>
-<script src="batches.js?v=0.12.0" defer></script>
-<script src="references.js?v=0.12.0" defer></script>
-<script src="connections.js?v=0.12.0" defer></script>
-<script src="agents.js?v=0.12.0" defer></script>
+<link rel="stylesheet" href="style.css?v=0.13.0">
+<link rel="stylesheet" href="agents.css?v=0.13.0">
+<link rel="stylesheet" href="team.css?v=0.13.0">
+<link rel="stylesheet" href="workspace.css?v=0.13.0">
+<link rel="stylesheet" href="connections.css?v=0.13.0">
+<link rel="stylesheet" href="materials.css?v=0.13.0">
+<link rel="stylesheet" href="management.css?v=0.13.0">
+<script src="app.js?v=0.13.0" defer></script>
+<script src="workspace.js?v=0.13.0" defer></script>
+<script src="handoff.js?v=0.13.0" defer></script>
+<script src="management.js?v=0.13.0" defer></script>
+<script src="team.js?v=0.13.0" defer></script>
+<script src="materials.js?v=0.13.0" defer></script>
+<script src="batches.js?v=0.13.0" defer></script>
+<script src="references.js?v=0.13.0" defer></script>
+<script src="connections.js?v=0.13.0" defer></script>
+<script src="agents.js?v=0.13.0" defer></script>
 </head>
 <body>
 <header>
@@ -35,6 +37,7 @@
   <aside id="list" aria-label="题目列表">
     <button id="overview" type="button" hidden aria-label="查看比赛概览"></button>
     <div class="row listhead"><h2>题目列表 <small id="amount"></small></h2><div class="compact"><button class="ic" data-icon="import" id="import" aria-label="导入题单" title="导入题单"></button><button class="square primary" id="new" aria-label="新建题目" title="新建题目">＋</button></div></div>
+    <button id="quickDeliver" type="button" hidden><span data-icon="send"></span>快速交接<small>新建或补充</small></button>
     <button id="webCatalog" hidden type="button" aria-label="网页题单接入"></button>
     <div class="search"><span data-icon="search"></span><input type="search" placeholder="搜索题目、标签、队员或笔记" id="search" aria-label="搜索题目、标签、队员或笔记"><kbd>/</kbd></div>
     <div class="filters"><select id="category" aria-label="筛选类型"><option value="">全部类型</option></select><select id="state" aria-label="筛选状态"><option value="">全部状态</option><option>我负责的</option></select></div>

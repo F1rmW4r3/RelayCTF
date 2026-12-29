@@ -150,7 +150,7 @@ class TeamClient:
     def dispatch(self,obj,token='',peer=None):
         from accounts import LoginRequired, Denied, Throttled
         if (obj.get('op') in ('batchAdd','materials') or 'materials' in obj) and not self.catalog_supported:
-            raise ValueError('导入题单或资料需要将团队主机升级至 v0.12.0。')
+            raise ValueError('导入题单或资料需要将团队主机升级至 v0.13.0。')
         c=http.client.HTTPSConnection(self.ip,self.port,timeout=30,context=self.context)
         try:
             c.request('POST','/api',json.dumps(obj,ensure_ascii=False).encode(),
@@ -187,8 +187,9 @@ def make_scope(t,p):
     if mode!='picked' or not ids:
         raise ValueError('请先勾选要共享的资料。')
     want=set(ids)
-    nums=[i for i in range(1,len(t['notes'])+1) if 'n'+str(i) in want]
-    notes=[t['notes'][i-1] for i in nums]
+    indexed=references.note_index(t)
+    nums=[i for i in indexed if 'n'+str(i) in want]
+    notes=[indexed[i] for i in nums]
     files=[{'名称':f['name'],'字节数':f['size']} for f in t['files'] if 'f'+f['id'] in want]
     desc='desc' in want and bool(t['desc'])
     progress='progress' in want
@@ -206,7 +207,12 @@ def make_scope(t,p):
 def read_scope(scope,t,name,args):
     # No fallback to the full-task tools for a restricted grant.
     frozen=scope['summary']['mode']=='picked'
-    if name=='relay_context' and frozen:return scope['data']
+    if frozen:
+        present={'n'+str(i) for i in references.note_index(t)}
+        present.update('f'+f['id'] for f in t['files'])
+        if any(k.startswith(('n','f')) and k not in present for k in scope['summary']['items']):
+            raise ValueError('所选资料已被删除，请重新勾选。')
+        if name=='relay_context':return scope['data']
     if name in ('relay_notes','relay_context'):
         if frozen:
             title=scope['summary']['title']

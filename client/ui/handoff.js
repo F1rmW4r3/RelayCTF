@@ -8,6 +8,8 @@ function bindQuickPicks(t){
  const key=contest+'/'+t.id;
  const chosen=materialChoices.get(key)||new Set();
  if(!t.desc)chosen.delete('desc');
+ const valid=new Set([...t.notes.map((n,i)=>'n'+(n.seq??(i+1))),...t.files.map(f=>'f'+f.id)]);
+ for(const id of chosen)if(/^[nf]/.test(id)&&!valid.has(id))chosen.delete(id);
  function reflect(){
    if(current()?.id!==t.id)return;
    if($('#packCount'))$('#packCount').textContent=chosen.size?' · '+chosen.size:'';
@@ -43,7 +45,7 @@ function packName(s){
 function materialData(t,choices){
  // Render arbitrary user content as literal text, including Markdown links and HTML.
  const block=value=>String(value).split(/\r\n?|\n/).map(line=>'    '+line).join('\n');
- const notes=t.notes.map((n,i)=>({...n,num:i+1})).filter(n=>choices.has('n'+n.num));
+ const notes=t.notes.map((n,i)=>({...n,num:n.seq??(i+1)})).filter(n=>choices.has('n'+n.num));
  const files=t.files.filter(f=>choices.has('f'+f.id)).map((f,i)=>({...f,path:f.readable||f.stored?'attachments/'+sectionOf(f)+'/'+String(i+1).padStart(2,'0')+'-'+packName(f.name):''}));
  const lines=['# 题目资料',block(t.title+' · '+t.category+' · '+t.points+' pts · v'+t.version)];
  const desc=choices.has('desc')&&!!t.desc, progress=choices.has('progress');
@@ -128,7 +130,18 @@ function openHandoff(){
  const panel=$('.handoff'),status=$('#packStatus'),refresh=$('#packRefresh');
  let data,filtered=[],busy=false;
  const active=()=>$('#modal').open&&$('.handoff')===panel;
- window.handoffChanged=()=>{if(active())refresh.hidden=current()?.version===t.version};
+ window.handoffChanged=()=>{
+    if(!active())return;
+    const latest=current();
+    const ids=new Set(latest?.notes.map((n,i)=>n.seq??(i+1)));
+    if(latest?.id!==t.id||t.notes.some((n,i)=>!ids.has(n.seq??(i+1)))||
+       t.files.some(f=>!latest.files.some(v=>v.id===f.id))){
+       closeModal();
+       msg('资料已移除，请重新选择要交接的内容');
+       return
+    }
+    refresh.hidden=latest.version===t.version
+ };
  refresh.onclick=openHandoff;
  function update(){
    data=materialData(t,choices);

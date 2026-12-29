@@ -16,7 +16,7 @@ function renderOverview(){
  const done=tasks.filter(t=>t.status==='已完成').length;
  el.innerHTML='<span class="row"><span>比赛进度</span><b>'+score()+' pts</b></span>'+
   '<progress aria-label="已完成题数" max="'+(tasks.length||1)+'" value="'+done+'"></progress>'+
-  '<span class="row"><span>已完成 '+done+' / '+tasks.length+'</span><span>查看概览 ›</span></span>';
+  '<span class="row"><span>已录入 '+tasks.length+' · 完成 '+done+'</span><span>查看概览 ›</span></span>';
 }
 $('#overview').onclick=()=>{
  const tasks=board.tasks;
@@ -26,7 +26,7 @@ $('#overview').onclick=()=>{
     if(!group.length)return '';
     return '<tr><td>'+badge(c)+'</td><td>'+group.filter(t=>t.status==='待认领').length+'</td><td>'+finished.length+' / '+group.length+'</td><td>'+finished.reduce((s,t)=>s+Number(t.points),0)+'</td></tr>'
  }).join('');
- modal('比赛概览','<h3>'+esc(board.team)+'</h3><p>'+tasks.length+' 题 · 累计 '+score()+' pts · 待复核 '+tasks.filter(t=>t.status==='待复核').length+' 题 · 已标记复核 '+tasks.filter(t=>t.reviewers?.length).length+' 题</p>'+
+ modal('比赛概览','<h3>'+esc(board.team)+'</h3><small>只统计已录入题目，正式成绩以赛事平台为准。</small><p>'+tasks.length+' 题 · 累计 '+score()+' pts · 待复核 '+tasks.filter(t=>t.status==='待复核').length+' 题 · 已标记复核 '+tasks.filter(t=>t.reviewers?.length).length+' 题</p>'+
   (rows?'<table class="summaryTable"><thead><tr><th>类型</th><th>待认领</th><th>已完成</th><th>得分</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+
   '<button id="manageContest" class="outline subAction">比赛管理</button>');
  $('#manageContest').onclick=contestPanel;
